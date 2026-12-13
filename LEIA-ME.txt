@@ -9,6 +9,21 @@ NIHONGO MEMO
 3. Se o Windows perguntar sobre o Firewall, permita em "Redes privadas".
    Sua rede Wi-Fi precisa estar marcada como "Privada" no Windows.
 
+REVISAO COM FLASHCARDS (frases geradas pelo Antigravity)
+--------------------------------------------------------
+- Marque os itens na caixinha a esquerda e clique em "Revisar".
+- As frases sao criadas pelo Antigravity CLI (comando "agy") deste PC.
+  O app Antigravity (editor) sozinho nao basta: precisa do CLI.
+  Instalar (PowerShell):  irm https://antigravity.google/cli/install.ps1 | iex
+  Depois abra um terminal, rode "agy" uma vez e faca login com sua conta Google.
+- Ao iniciar, a janela do servidor diz se o agy foi encontrado.
+- Se o agy estiver instalado em outro lugar, copie config-exemplo.json para
+  config.json e coloque o caminho completo em "caminho".
+- Se o Gemini CLI ("gemini") estiver instalado, ele e usado como reserva.
+- Frases geradas ficam salvas em frases.json; da para revisar de novo sem gerar.
+
+Teclas na revisao: espaco = virar, 1 = errei, 2 = acertei, setas = navegar, Esc = sair.
+
 Seus itens ficam em dados.json (copia diaria automatica em backups\).
 Porta diferente:  py servidor.py 8766
 Baixar fontes de novo:  py baixar_fontes.py --forcar

@@ -16,6 +16,7 @@
          --accent:#ff7b63; --stripe:#26242c; --shadow:0 10px 30px rgba(0,0,0,.5); }
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);
   font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
@@ -32,6 +33,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn[hidden]{display:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .grp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 select,.search{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:6px 8px}
 .search{width:160px}
@@ -48,8 +50,11 @@ select,.search{border:1px solid var(--line);background:var(--paper);border-radiu
 .row.head{background:transparent;border-color:transparent;margin-bottom:4px}
 .cell{padding:10px 12px;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;border-left:1px solid var(--line)}
 .row.head .cell{border-left-color:transparent}
-.cell.h{order:0;border-left:none;display:flex;align-items:center;justify-content:center;
-  color:var(--muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;padding:0}
+.cell.h{order:0;border-left:none;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--muted);padding:0 0 0 4px}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;padding:8px 3px}
+.sel{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;margin:0}
+.row.selected{background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+body.nocolor .cell.acts{display:none}
 .cell.acts{order:1000;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px}
 .cell[data-col="topico"]{display:flex;align-items:center}
 .cell[data-col="topico"] .content{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:var(--topic-size);line-height:1.25}
@@ -69,7 +74,7 @@ select,.search{border:1px solid var(--line);background:var(--paper);border-radiu
 .dragging{box-shadow:var(--shadow);z-index:10;transform:scale(1.01)}
 .row.head .cell.dragging{background:var(--ink);color:var(--bg);transform:none}
 body.is-dragging, body.is-dragging *{cursor:grabbing !important;user-select:none}
-body.filtering .cell.h{visibility:hidden}
+body.filtering .grip{visibility:hidden}
 
 /* modo esconder */
 body.hide .row:not(.head) .cell[data-col]:not([data-col="topico"]){cursor:pointer}
@@ -114,6 +119,47 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .foot .sp{flex:1}
 .btn.danger{color:var(--accent)}
 .btn.danger.armed{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* revisao */
+#revDlg .box{padding:18px 20px;display:grid;gap:12px}
+#revDlg h2{margin:0;font-size:18px}
+.muted{color:var(--muted);font-size:13px;margin:0}
+.revitems{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--topic-font),'Noto Sans JP',sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:15px}
+.err{color:var(--accent);font-size:13px;white-space:pre-wrap;margin:0}
+.loading{display:flex;align-items:center;gap:10px;font-size:14px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#study{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+#study[hidden]{display:none}
+.st-top,.st-bot{display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 16px;flex-wrap:wrap}
+.st-top{justify-content:flex-start;border-bottom:1px solid var(--line)}
+.st-top .sp{flex:1}
+#stProg{font-size:14px;color:var(--muted)}
+.bar2{height:4px;background:var(--line);position:relative}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .3s}
+.st-stage{flex:1;display:grid;place-items:center;padding:16px;overflow:auto}
+.card{width:min(760px,100%);min-height:min(420px,60vh);background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:28px 26px;display:grid;cursor:pointer;user-select:none}
+.card .back{display:none}
+.card.flipped .front{display:none}
+.card.flipped .back{display:block;animation:flipIn .35s ease}
+@keyframes flipIn{from{opacity:0;transform:rotateY(70deg)}to{opacity:1;transform:none}}
+.front{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;animation:flipIn .35s ease}
+.st-frase{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(28px,5vw,46px);line-height:1.35}
+.st-frase.small{font-size:clamp(22px,3.4vw,30px);text-align:center;margin-bottom:6px}
+.st-frase mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.st-leit{color:var(--muted);font-size:18px;text-align:center}
+.st-rom{color:var(--muted);font-size:14px;text-align:center;font-style:italic}
+.st-trad{font-size:21px;text-align:center;margin:16px 0 18px;font-weight:600}
+.hint{color:var(--muted);font-size:12px;margin-top:10px}
+.st-itens{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.st-it{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.st-it .chip{font-size:20px;grid-row:span 2}
+.st-it .forma{font-size:13px;color:var(--muted)}
+.st-it .forma b{font-family:var(--topic-font),'Noto Sans JP',sans-serif;color:var(--ink);font-size:16px;font-weight:400}
+.st-it .fn{font-size:15px}
+.st-end{text-align:center;display:grid;gap:14px;justify-items:center}
+.st-end .big{font-size:40px;font-weight:700}
 @media (max-width:560px){ .two,.three{grid-template-columns:1fr} .search{width:120px} .brand{width:100%} }
 </style>
 </head>
@@ -121,6 +167,7 @@ dialog h2{margin:0 0 4px;font-size:18px}
 <header class="bar">
   <div class="brand"><b>日本語</b>MEMO</div>
   <button class="btn primary" id="addBtn">+ Novo item</button>
+  <button class="btn" id="revBtn" disabled title="Marque itens na caixinha à esquerda">Revisar (0)</button>
   <button class="btn" id="hideBtn" title="Atalho: H">Esconder respostas</button>
   <button class="btn" id="rehideBtn" hidden>Esconder de novo</button>
   <button class="btn" id="colorBtn" title="Liga/desliga a cor lateral de todos os itens">Cores: ligadas</button>
@@ -139,6 +186,56 @@ dialog h2{margin:0 0 4px;font-size:18px}
 </main>
 
 <div class="pop" id="pop" hidden></div>
+
+<dialog id="revDlg">
+  <div class="box">
+    <h2>Revisão com flashcards</h2>
+    <p class="muted" id="revInfo"></p>
+    <div class="revitems" id="revItems"></div>
+    <p class="muted" id="revGen"></p>
+    <div class="f" style="max-width:220px"><label for="revQtd">Quantidade de frases</label><input type="number" id="revQtd" min="1" max="40"></div>
+    <div id="revSaved" hidden><button type="button" class="btn" id="revUseSaved"></button></div>
+    <div class="loading" id="revLoading" hidden><div class="spin"></div><span>Gerando frases… <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
+    <p class="err" id="revErr" hidden></p>
+    <div class="foot"><span class="sp"></span>
+      <button type="button" class="btn" id="revCancel">Cancelar</button>
+      <button type="button" class="btn primary" id="revGo">Gerar frases novas</button></div>
+  </div>
+</dialog>
+
+<div id="study" hidden>
+  <div class="st-top">
+    <b>Revisão</b><span id="stProg"></span><span class="sp"></span>
+    <button class="btn" id="stShuffle">Embaralhar</button>
+    <button class="btn" id="stClose">Fechar ✕</button>
+  </div>
+  <div class="bar2"><i id="stBar"></i></div>
+  <div class="st-stage">
+    <div class="card" id="card">
+      <div class="front">
+        <div class="st-frase" id="stFront"></div>
+        <div class="st-leit" id="stFrontLeit" hidden></div>
+        <div class="hint">toque no cartão ou aperte espaço para virar</div>
+      </div>
+      <div class="back">
+        <div class="st-frase small" id="stBackFrase"></div>
+        <div class="st-leit" id="stBackLeit"></div>
+        <div class="st-rom" id="stRom"></div>
+        <div class="st-trad" id="stTrad"></div>
+        <div class="st-itens" id="stItens"></div>
+      </div>
+    </div>
+    <div class="st-end" id="stEnd" hidden></div>
+  </div>
+  <div class="st-bot" id="stNav">
+    <button class="btn" id="stPrev">← Anterior</button>
+    <button class="btn" id="stLeit">Ver leitura</button>
+    <button class="btn primary" id="stFlip">Virar</button>
+    <button class="btn" id="stWrong" hidden>✗ Errei</button>
+    <button class="btn primary" id="stRight" hidden>✓ Acertei</button>
+    <button class="btn" id="stNext">Próxima →</button>
+  </div>
+</div>
 
 <dialog id="dlg">
   <form method="dialog" id="form" autocomplete="off">
@@ -214,6 +311,7 @@ const LS = {
 
 const state = { rev: 0, columns: COLS.map(c => c.id), items: [] };
 const revealed = new Set();
+const selected = new Set(LS.get('sel', []));
 let hideMode = LS.get('hide', false);
 let query = '';
 let drag = null;
@@ -265,11 +363,12 @@ function normCols(c){
 function applyColumns(){
   $('#colStyle').textContent = state.columns.map((id, i) => `.cell[data-col="${id}"]{order:${i+1}}`).join('\n')
     + `\n.cell[data-col="${state.columns[0]}"]{border-left:none}`;
-  table.style.setProperty('--grid', `34px ${state.columns.map(id => `minmax(0,${COLMAP[id].w}fr)`).join(' ')} 78px`);
+  const acts = document.body.classList.contains('nocolor') ? '' : ' 78px';
+  table.style.setProperty('--grid', `58px ${state.columns.map(id => `minmax(0,${COLMAP[id].w}fr)`).join(' ')}${acts}`);
 }
 function renderHead(){
   head.textContent = '';
-  head.append(el('div', 'cell h', ''));
+  const hh = el('div', 'cell h'); const sa = el('input', 'sel'); sa.type = 'checkbox'; sa.id = 'selAll'; sa.title = 'Selecionar todos'; hh.append(sa, el('span', 'grip', ' ')); hh.lastChild.style.visibility = 'hidden'; head.append(hh);
   for(const c of COLS){ const h = el('div', 'cell', c.label); h.dataset.col = c.id; h.title = 'Arraste para os lados para mover a coluna'; head.append(h); }
   head.append(el('div', 'cell acts', ''));
 }
@@ -283,7 +382,11 @@ function normItem(it){
 function rowEl(it){
   const r = el('div', 'row'); r.dataset.id = it.id;
   if(it.cor) r.style.setProperty('--rowc', it.cor);
-  const h = el('div', 'cell h', '⠿'); h.title = 'Arraste para cima ou para baixo'; r.append(h);
+  const h = el('div', 'cell h');
+  const cb = el('input', 'sel'); cb.type = 'checkbox'; cb.checked = selected.has(it.id); cb.title = 'Selecionar para revisão';
+  const g = el('span', 'grip', '⠿'); g.title = 'Arraste para cima ou para baixo';
+  h.append(cb, g); r.append(h);
+  if(cb.checked) r.classList.add('selected');
   for(const c of COLS){
     const cell = el('div', 'cell'); cell.dataset.col = c.id;
     cell.append(el('div', 'content', it[c.id]));
@@ -291,9 +394,9 @@ function rowEl(it){
     r.append(cell);
   }
   const a = el('div', 'cell acts');
-  const cb = el('button', 'ico act-color'); cb.title = 'Cor da borda'; cb.append(el('span', 'dot'));
+  const colb = el('button', 'ico act-color'); colb.title = 'Cor da borda'; colb.append(el('span', 'dot'));
   const eb = el('button', 'ico act-edit', '✎'); eb.title = 'Editar';
-  a.append(cb, eb); r.append(a);
+  a.append(colb, eb); r.append(a);
   return r;
 }
 function visibleItems(){
@@ -307,6 +410,7 @@ function renderRows(){
   for(const it of visibleItems()) frag.append(rowEl(it));
   rowsEl.append(frag);
   $('#empty').hidden = state.items.length > 0;
+  updateSel();
   document.body.classList.toggle('filtering', !!query.trim());
 }
 const findItem = id => state.items.find(i => i.id === id);
@@ -333,6 +437,7 @@ function adopt(d){
   state.rev = d.rev || 0;
   state.columns = normCols(d.columns);
   state.items = (Array.isArray(d.items) ? d.items : []).map(normItem);
+  const ex = new Set(state.items.map(i => i.id)); [...selected].forEach(id => { if(!ex.has(id)) selected.delete(id); });
   applyColumns(); renderRows();
 }
 async function pull(force){
@@ -370,6 +475,7 @@ $('#hideBtn').onclick = () => setHide(!hideMode);
 let colorsOn = LS.get('colors', true);
 function applyColors(){
   document.body.classList.toggle('nocolor', !colorsOn);
+  applyColumns();
   const b = $('#colorBtn'); b.textContent = colorsOn ? 'Cores: ligadas' : 'Cores: desligadas'; b.classList.toggle('on', !colorsOn);
 }
 $('#colorBtn').onclick = () => { colorsOn = !colorsOn; LS.set('colors', colorsOn); applyColors(); };
@@ -378,6 +484,10 @@ $('#rehideBtn').onclick = () => setHide(true);
 rowsEl.addEventListener('click', e => {
   const row = e.target.closest('.row'); if(!row) return;
   const id = row.dataset.id;
+  if(e.target.classList.contains('sel')){
+    if(e.target.checked) selected.add(id); else selected.delete(id);
+    row.classList.toggle('selected', e.target.checked); updateSel(); return;
+  }
   if(e.target.closest('.act-color')){ const it = findItem(id); openPalette(e.target.closest('.act-color'), it.cor, c => { it.cor = c; row.style.setProperty('--rowc', c); if(!c) row.style.removeProperty('--rowc'); save(); }); return; }
   if(e.target.closest('.act-edit')){ openEditor(findItem(id)); return; }
   const cell = e.target.closest('.cell[data-col]');
@@ -389,6 +499,7 @@ rowsEl.addEventListener('click', e => {
 });
 rowsEl.addEventListener('dblclick', e => {
   if(hideMode || e.target.closest('.cell.h, .cell.acts')) return;
+  window.getSelection && window.getSelection().removeAllRanges();
   const row = e.target.closest('.row'); if(row) openEditor(findItem(row.dataset.id));
 });
 
@@ -456,7 +567,7 @@ function endDrag(){
   drag = null;
 }
 rowsEl.addEventListener('pointerdown', e => {
-  const h = e.target.closest('.cell.h'); if(!h || query.trim()) return;
+  const h = e.target.closest('.grip'); if(!h || query.trim()) return;
   startDrag(e, 'row', h.closest('.row'), h);
 });
 head.addEventListener('pointerdown', e => {
@@ -536,8 +647,9 @@ $('#addBtn').onclick = () => openEditor(null);
 /* ---------- busca, atalhos ---------- */
 $('#search').addEventListener('input', e => { query = e.target.value; renderRows(); });
 document.addEventListener('keydown', e => {
+  if(!$('#study').hidden){ studyKey(e); return; }
   if(e.key === 'Escape') closePalette();
-  if(dlg.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(dlg.open || $('#revDlg').open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.key === 'h' || e.key === 'H') setHide(!hideMode);
   if(e.key === 'n' || e.key === 'N'){ e.preventDefault(); openEditor(null); }
 });
@@ -565,6 +677,169 @@ fetch('fonts/locais-v2.json', { cache:'no-store' }).then(r => r.ok ? r.json() : 
   l.href = 'https://fonts.googleapis.com/css2?' + falta.map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&display=swap';
   document.head.append(l);
 });
+
+/* ---------- seleção ---------- */
+function updateSel(){
+  const n = selected.size, b = $('#revBtn');
+  b.textContent = `Revisar (${n})`; b.disabled = n === 0;
+  const vis = visibleItems(), sa = $('#selAll');
+  if(sa){
+    const k = vis.filter(i => selected.has(i.id)).length;
+    sa.checked = vis.length > 0 && k === vis.length; sa.indeterminate = k > 0 && k < vis.length;
+  }
+  LS.set('sel', [...selected]);
+}
+head.addEventListener('change', e => {
+  if(e.target.id !== 'selAll') return;
+  const on = e.target.checked;
+  for(const it of visibleItems()){ if(on) selected.add(it.id); else selected.delete(it.id); }
+  rowsEl.querySelectorAll('.row').forEach(r => { r.classList.toggle('selected', selected.has(r.dataset.id)); r.querySelector('.sel').checked = selected.has(r.dataset.id); });
+  updateSel();
+});
+
+/* ---------- revisão: gerar frases ---------- */
+const revDlg = $('#revDlg');
+let revIds = [], revAbort = null, revTimer = null, revSaved = null;
+function revBusy(on){
+  $('#revLoading').hidden = !on; $('#revGo').disabled = on; $('#revUseSaved').disabled = on; $('#revQtd').disabled = on;
+  clearInterval(revTimer);
+  if(on){ const t0 = Date.now(); $('#revTime').textContent = '0s';
+    revTimer = setInterval(() => $('#revTime').textContent = Math.round((Date.now() - t0) / 1000) + 's', 1000); }
+}
+async function openReview(){
+  revIds = state.items.filter(i => selected.has(i.id)).map(i => i.id);
+  if(!revIds.length) return;
+  const its = revIds.map(findItem);
+  $('#revInfo').textContent = `${its.length} ${its.length === 1 ? 'item selecionado' : 'itens selecionados'}:`;
+  const box = $('#revItems'); box.textContent = '';
+  its.forEach(it => box.append(el('span', 'chip', it.topico)));
+  $('#revQtd').value = Math.min(20, Math.max(5, its.length));
+  $('#revErr').hidden = true; $('#revSaved').hidden = true; revSaved = null; revBusy(false);
+  $('#revGen').textContent = 'Verificando o gerador de frases…';
+  revDlg.showModal();
+  fetch('api/gerador').then(r => r.json()).then(st => {
+    $('#revGen').textContent = st.agy ? 'As frases serão criadas pelo Antigravity instalado no PC servidor.'
+      : st.gemini ? 'Antigravity (agy) não encontrado — as frases serão criadas pelo Gemini CLI.'
+      : '⚠ Nem o Antigravity CLI (agy) nem o Gemini CLI foram encontrados no PC servidor. Veja o LEIA-ME.';
+  }).catch(() => $('#revGen').textContent = '⚠ Não consegui falar com o servidor.');
+  try{
+    const r = await fetch('api/frases?ids=' + encodeURIComponent(revIds.join(',')), { cache:'no-store' });
+    if(r.ok){
+      revSaved = await r.json();
+      $('#revUseSaved').textContent = `Revisar frases já geradas (${revSaved.cards.length} frases, ${revSaved.criado})`;
+      $('#revSaved').hidden = false;
+    }
+  }catch{}
+}
+$('#revBtn').onclick = openReview;
+$('#revCancel').onclick = () => { if(revAbort) revAbort.abort(); revBusy(false); revDlg.close(); };
+revDlg.addEventListener('close', () => { if(revAbort) revAbort.abort(); revBusy(false); });
+$('#revUseSaved').onclick = () => { if(revSaved){ revDlg.close(); startStudy(revSaved.cards); } };
+$('#revGo').onclick = async () => {
+  $('#revErr').hidden = true; revBusy(true);
+  revAbort = new AbortController();
+  try{
+    const r = await fetch('api/frases', { method:'PUT', signal: revAbort.signal, headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ ids: revIds, quantidade: +$('#revQtd').value || 10 }) });
+    const j = await r.json().catch(() => ({ erro: 'resposta inválida do servidor' }));
+    if(!r.ok) throw new Error(j.erro || ('erro ' + r.status));
+    revAbort = null; revDlg.close(); startStudy(j.cards);
+  }catch(e){
+    if(e.name === 'AbortError') return;
+    revBusy(false);
+    $('#revErr').textContent = 'Não foi possível gerar as frases.\n' + e.message.split(' | ').join('\n');
+    $('#revErr').hidden = false;
+  }finally{ revAbort = null; }
+};
+
+/* ---------- revisão: flashcards ---------- */
+const study = { cards: [], order: [], pos: 0, flipped: false, res: {} };
+const card = $('#card');
+function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startStudy(cards, order){
+  study.cards = cards; study.order = order || shuffle(cards.map((_, i) => i));
+  study.pos = 0; study.res = {};
+  $('#study').hidden = false; document.body.style.overflow = 'hidden';
+  showCard();
+}
+function closeStudy(){ $('#study').hidden = true; document.body.style.overflow = ''; }
+function marcarFrase(target, frase, termos){
+  target.textContent = '';
+  const on = new Array(frase.length).fill(false);
+  for(const t of new Set(termos.filter(Boolean))){
+    let i = frase.indexOf(t);
+    while(i >= 0){ for(let k = i; k < i + t.length; k++) on[k] = true; i = frase.indexOf(t, i + 1); }
+  }
+  let i = 0;
+  while(i < frase.length){
+    let j = i; while(j < frase.length && on[j] === on[i]) j++;
+    const pedaco = frase.slice(i, j);
+    target.append(on[i] ? el('mark', '', pedaco) : pedaco);
+    i = j;
+  }
+}
+function showCard(){
+  const done = study.pos >= study.order.length;
+  card.hidden = done; $('#stEnd').hidden = !done;
+  ['stPrev','stLeit','stFlip','stNext','stWrong','stRight'].forEach(id => $('#' + id).hidden = done);
+  $('#stBar').style.width = (100 * Math.min(study.pos, study.order.length) / study.order.length) + '%';
+  if(done){ showEnd(); return; }
+  const c = study.cards[study.order[study.pos]];
+  $('#stProg').textContent = `${study.pos + 1} / ${study.order.length}`;
+  study.flipped = false; card.classList.remove('flipped');
+  $('#stFront').textContent = c.frase;
+  $('#stFrontLeit').textContent = c.leitura; $('#stFrontLeit').hidden = true;
+  marcarFrase($('#stBackFrase'), c.frase, c.itens.map(u => u.na_frase || u.topico));
+  $('#stBackLeit').textContent = c.leitura; $('#stRom').textContent = c.romaji; $('#stTrad').textContent = c.traducao;
+  const box = $('#stItens'); box.textContent = '';
+  for(const u of c.itens){
+    const it = findItem(u.id), d = el('div', 'st-it');
+    d.append(el('span', 'chip', it ? it.topico : u.topico));
+    const f = el('div', 'forma');
+    if(u.na_frase && u.na_frase !== (it ? it.topico : u.topico)){ f.append('na frase: '); f.append(el('b', '', u.na_frase)); }
+    if(it && it.significado) f.append((f.childNodes.length ? ' · ' : '') + it.significado);
+    d.append(f, el('div', 'fn', u.funcao));
+    box.append(d);
+  }
+  $('#stLeit').hidden = false; $('#stFlip').hidden = false; $('#stWrong').hidden = true; $('#stRight').hidden = true;
+  $('#stPrev').disabled = study.pos === 0;
+}
+function flip(){
+  if(study.pos >= study.order.length) return;
+  study.flipped = !study.flipped; card.classList.toggle('flipped', study.flipped);
+  $('#stFlip').hidden = study.flipped; $('#stLeit').hidden = study.flipped;
+  $('#stWrong').hidden = !study.flipped; $('#stRight').hidden = !study.flipped;
+}
+function judge(ok){ study.res[study.order[study.pos]] = ok; study.pos++; showCard(); }
+function showEnd(){
+  const vals = study.order.map(i => study.res[i]), certo = vals.filter(v => v === true).length;
+  const erradas = study.order.filter(i => study.res[i] === false);
+  $('#stProg').textContent = 'Fim';
+  const e = $('#stEnd'); e.textContent = '';
+  e.append(el('div', 'big', `${certo} / ${study.order.length}`), el('div', 'muted', 'frases que você acertou'));
+  const bts = el('div', 'st-bot');
+  if(erradas.length){ const b = el('button', 'btn primary', `Revisar as que errei (${erradas.length})`); b.onclick = () => startStudy(study.cards, shuffle(erradas.slice())); bts.append(b); }
+  const r = el('button', 'btn', 'Recomeçar'); r.onclick = () => startStudy(study.cards); bts.append(r);
+  const c = el('button', 'btn', 'Fechar'); c.onclick = closeStudy; bts.append(c);
+  e.append(bts);
+}
+card.onclick = flip;
+$('#stFlip').onclick = flip;
+$('#stLeit').onclick = () => { $('#stFrontLeit').hidden = !$('#stFrontLeit').hidden; };
+$('#stNext').onclick = () => { study.pos++; showCard(); };
+$('#stPrev').onclick = () => { if(study.pos > 0){ study.pos--; showCard(); } };
+$('#stWrong').onclick = () => judge(false);
+$('#stRight').onclick = () => judge(true);
+$('#stShuffle').onclick = () => startStudy(study.cards);
+$('#stClose').onclick = closeStudy;
+function studyKey(e){
+  if(e.key === 'Escape'){ closeStudy(); return; }
+  if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flip(); }
+  else if(e.key === 'ArrowRight'){ study.pos++; showCard(); }
+  else if(e.key === 'ArrowLeft' && study.pos > 0){ study.pos--; showCard(); }
+  else if(study.flipped && e.key === '1') judge(false);
+  else if(study.flipped && e.key === '2') judge(true);
+}
 
 /* ---------- iniciar ---------- */
 renderHead(); applyColumns(); applyHide(); applyColors();

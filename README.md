@@ -10,6 +10,7 @@ Cada item tem: **tópico** (kanji, palavra, gramática…), **leitura** (romaji 
 - Cor na borda lateral de cada item (22 cores) e botão para ligar/desligar todas
 - 20 fontes japonesas para a coluna de tópicos, com ajuste de tamanho
 - Busca, romaji automático para palavras em kana
+- **Revisão com flashcards**: marque itens e o Antigravity cria frases do dia a dia usando esses itens (às vezes conjugados). Frente: a frase em japonês. Verso: leitura, tradução e a função de cada item naquela frase.
 - Dados salvos em `dados.json`, com cópia diária em `backups/`
 
 ## Como rodar (Windows)
@@ -17,6 +18,9 @@ Cada item tem: **tópico** (kanji, palavra, gramática…), **leitura** (romaji 
 2. Dê dois cliques em `iniciar.bat`. Na primeira vez ele baixa as fontes para `web/fonts/`.
 3. Abra o endereço mostrado (`http://localhost:8765` ou `http://<ip-do-pc>:8765` no celular).
    Se o Firewall perguntar, permita em "Redes privadas".
+
+### Frases com o Antigravity
+Instale o Antigravity CLI (`irm https://antigravity.google/cli/install.ps1 | iex` no PowerShell), rode `agy` uma vez para fazer login e reinicie o servidor. Para usar outro caminho ou modelo, copie `config-exemplo.json` para `config.json`. Se houver Gemini CLI instalado, ele é usado como reserva.
 
 Em Linux/macOS: `python3 baixar_fontes.py && python3 servidor.py`
 

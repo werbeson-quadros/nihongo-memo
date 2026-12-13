@@ -12,6 +12,9 @@ import socket
 import sys
 import threading
 import time
+import urllib.parse
+
+import gerador
 from datetime import datetime
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -19,6 +22,7 @@ WEB = os.path.join(BASE, "web")
 DATA = os.path.join(BASE, "dados.json")
 EXEMPLO = os.path.join(BASE, "dados-exemplo.json")
 BACKUPS = os.path.join(BASE, "backups")
+FRASES = os.path.join(BASE, "frases.json")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORTA", "8765"))
 LOCK = threading.Lock()
 
@@ -57,6 +61,26 @@ def write_data(d):
     os.replace(tmp, DATA)
 
 
+def ler_frases():
+    try:
+        with open(FRASES, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def salvar_frases(d):
+    tmp = FRASES + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, FRASES)
+
+
+def chave(ids):
+    return ",".join(sorted(set(ids)))
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -93,13 +117,48 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/api/data":
+        p = self.path.split("?")[0]
+        if p == "/api/data":
             with LOCK:
                 d = read_data()
             return self._json(200, d)
+        if p == "/api/gerador":
+            return self._json(200, gerador.status())
+        if p == "/api/frases":
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            ids = [i for i in q.get("ids", [""])[0].split(",") if i]
+            with LOCK:
+                c = ler_frases().get(chave(ids))
+            return self._json(200, c) if c else self._json(404, {"erro": "sem frases salvas"})
         return super().do_GET()
 
+    def gerar_frases(self):
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(n).decode("utf-8"))
+            ids = [str(i) for i in body.get("ids", [])]
+            qtd = max(1, min(40, int(body.get("quantidade", 10))))
+        except Exception:
+            return self._json(400, {"erro": "pedido inválido"})
+        with LOCK:
+            itens = [it for it in read_data().get("items", []) if str(it.get("id")) in ids]
+        if not itens:
+            return self._json(400, {"erro": "nenhum item selecionado encontrado"})
+        try:
+            cards, nome = gerador.gerar(itens, qtd)
+        except Exception as e:
+            return self._json(502, {"erro": str(e)})
+        registro = {"cards": cards, "gerador": nome,
+                    "criado": datetime.now().strftime("%Y-%m-%d %H:%M"), "ids": sorted(ids)}
+        with LOCK:
+            todas = ler_frases()
+            todas[chave(ids)] = registro
+            salvar_frases(todas)
+        self._json(200, registro)
+
     def do_PUT(self):
+        if self.path.split("?")[0] == "/api/frases":
+            return self.gerar_frases()
         if self.path.split("?")[0] != "/api/data":
             return self._json(404, {"erro": "nao encontrado"})
         try:
@@ -151,6 +210,9 @@ def main():
     print(f"  Neste computador:  http://localhost:{PORT}")
     for ip in ips_locais():
         print(f"  Na rede (celular): http://{ip}:{PORT}")
+    st = gerador.status()
+    print("  Gerador de frases:", "Antigravity (agy) encontrado" if st["agy"] else
+          ("Gemini CLI encontrado" if st["gemini"] else "agy NAO encontrado (veja config-exemplo.json)"))
     print("  Feche esta janela (ou Ctrl+C) para parar.")
     print("=" * 52)
     try:

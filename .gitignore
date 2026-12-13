@@ -4,3 +4,7 @@ dados.json.tmp
 backups/
 web/fonts/
 __pycache__/
+config.json
+frases.json
+frases.json.tmp
+.gerador/
