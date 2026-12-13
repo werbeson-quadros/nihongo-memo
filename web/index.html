@@ -119,6 +119,22 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .foot .sp{flex:1}
 .btn.danger{color:var(--accent)}
 .btn.danger.armed{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* menu de contexto e aviso */
+.ctx{position:fixed;z-index:70;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  padding:6px;min-width:250px;display:grid}
+.ctx-t{display:flex;align-items:center;gap:8px;padding:6px 8px 8px;font-size:12px;color:var(--muted)}
+.ctx-t .chip{font-weight:400;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx-i{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.ctx-i:hover:not(:disabled){background:var(--bg)}
+.ctx-i:disabled{opacity:.4;cursor:default}
+.ctx-i .ic{width:18px;text-align:center;color:var(--muted)}
+.ctx .sep{height:1px;background:var(--line);margin:4px 6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:75;background:var(--ink);color:var(--bg);
+  border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);max-width:min(620px,94vw);font-size:14px}
+.toast .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);padding:4px 10px}
+.row.head .cell.acts{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:context-menu}
+.row.head .cell[data-col="jlpt"],.row.head .cell[data-col="categoria"]{cursor:context-menu}
+.act-more{font-size:18px;line-height:1}
 /* revisao */
 #revDlg .box{padding:18px 20px;display:grid;gap:12px}
 #revDlg h2{margin:0;font-size:18px}
@@ -186,6 +202,8 @@ dialog h2{margin:0 0 4px;font-size:18px}
 </main>
 
 <div class="pop" id="pop" hidden></div>
+<div class="ctx" id="ctx" hidden></div>
+<div class="toast" id="toast" hidden></div>
 
 <dialog id="revDlg">
   <div class="box">
@@ -363,14 +381,14 @@ function normCols(c){
 function applyColumns(){
   $('#colStyle').textContent = state.columns.map((id, i) => `.cell[data-col="${id}"]{order:${i+1}}`).join('\n')
     + `\n.cell[data-col="${state.columns[0]}"]{border-left:none}`;
-  const acts = document.body.classList.contains('nocolor') ? '' : ' 78px';
+  const acts = document.body.classList.contains('nocolor') ? '' : ' 104px';
   table.style.setProperty('--grid', `58px ${state.columns.map(id => `minmax(0,${COLMAP[id].w}fr)`).join(' ')}${acts}`);
 }
 function renderHead(){
   head.textContent = '';
   const hh = el('div', 'cell h'); const sa = el('input', 'sel'); sa.type = 'checkbox'; sa.id = 'selAll'; sa.title = 'Selecionar todos'; hh.append(sa, el('span', 'grip', ' ')); hh.lastChild.style.visibility = 'hidden'; head.append(hh);
-  for(const c of COLS){ const h = el('div', 'cell', c.label); h.dataset.col = c.id; h.title = 'Arraste para os lados para mover a coluna'; head.append(h); }
-  head.append(el('div', 'cell acts', ''));
+  for(const c of COLS){ const h = el('div', 'cell', c.label); h.dataset.col = c.id; h.title = 'Arraste para os lados para mover a coluna' + (c.id === 'jlpt' || c.id === 'categoria' ? '\nBotão direito: ordenar a lista por ' + c.label : ''); head.append(h); }
+  const ha = el('div', 'cell acts', 'Cor'); ha.title = 'Botão direito: ordenar por cor'; head.append(ha);
 }
 
 /* ---------- linhas ---------- */
@@ -396,7 +414,8 @@ function rowEl(it){
   const a = el('div', 'cell acts');
   const colb = el('button', 'ico act-color'); colb.title = 'Cor da borda'; colb.append(el('span', 'dot'));
   const eb = el('button', 'ico act-edit', '✎'); eb.title = 'Editar';
-  a.append(colb, eb); r.append(a);
+  const mb = el('button', 'ico act-more', '⋯'); mb.title = 'Mover / ordenar';
+  a.append(colb, eb, mb); r.append(a);
   return r;
 }
 function visibleItems(){
@@ -490,6 +509,7 @@ rowsEl.addEventListener('click', e => {
   }
   if(e.target.closest('.act-color')){ const it = findItem(id); openPalette(e.target.closest('.act-color'), it.cor, c => { it.cor = c; row.style.setProperty('--rowc', c); if(!c) row.style.removeProperty('--rowc'); save(); }); return; }
   if(e.target.closest('.act-edit')){ openEditor(findItem(id)); return; }
+  if(e.target.closest('.act-more')){ const b = e.target.closest('.act-more').getBoundingClientRect(); itemMenu(id, b.left - 200, b.bottom + 4, null); return; }
   const cell = e.target.closest('.cell[data-col]');
   if(hideMode && cell && cell.dataset.col !== 'topico'){
     const k = id + ':' + cell.dataset.col;
@@ -561,6 +581,7 @@ function endDrag(){
       const order = [...rowsEl.children].map(r => r.dataset.id);
       const pos = new Map(order.map((id, i) => [id, i]));
       state.items.sort((a, b) => pos.get(a.id) - pos.get(b.id));
+      lastSort = null;
     }
     save();
   }
@@ -648,7 +669,7 @@ $('#addBtn').onclick = () => openEditor(null);
 $('#search').addEventListener('input', e => { query = e.target.value; renderRows(); });
 document.addEventListener('keydown', e => {
   if(!$('#study').hidden){ studyKey(e); return; }
-  if(e.key === 'Escape') closePalette();
+  if(e.key === 'Escape'){ closePalette(); closeCtx(); }
   if(dlg.open || $('#revDlg').open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.key === 'h' || e.key === 'H') setHide(!hideMode);
   if(e.key === 'n' || e.key === 'N'){ e.preventDefault(); openEditor(null); }
@@ -841,9 +862,113 @@ function studyKey(e){
   else if(study.flipped && e.key === '2') judge(true);
 }
 
+/* ---------- ordenar / mover (menu do botão direito) ---------- */
+const ctx = $('#ctx'), toastEl = $('#toast');
+const JLPT_ORD = { N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
+const SORTS = {
+  jlpt:      { nome: 'nível JLPT', dirs: ['N5 → N1', 'N1 → N5'], key: it => JLPT_ORD[it.jlpt] || null },
+  categoria: { nome: 'categoria',  dirs: ['A → Z', 'Z → A'],     key: it => it.categoria.trim().toLowerCase() || null },
+  cor:       { nome: 'cor',        dirs: ['ordem da paleta', 'ordem inversa'], key: it => { const i = PALETTE.indexOf(it.cor); return i < 0 ? null : i; } },
+};
+let lastSort = null;
+function sortList(by){
+  const s = SORTS[by]; if(!s) return;
+  const dir = lastSort && lastSort.by === by && lastSort.dir === 1 ? -1 : 1;
+  const antes = state.items.slice();
+  state.items = state.items.map((it, i) => ({ it, i, k: s.key(it) })).sort((a, b) => {
+    if(a.k === null || b.k === null) return (a.k === null) - (b.k === null) || a.i - b.i; // sem valor: sempre no fim
+    const c = typeof a.k === 'string' ? a.k.localeCompare(b.k, 'pt') : a.k - b.k;
+    return dir * c || a.i - b.i;
+  }).map(x => x.it);
+  lastSort = { by, dir };
+  renderRows(); save();
+  toast(`Lista ordenada por ${s.nome} (${s.dirs[dir > 0 ? 0 : 1]}). Clique de novo para inverter.`, 'Desfazer', () => {
+    state.items = antes; lastSort = null; renderRows(); save();
+  });
+}
+function moveItem(id, para){
+  const de = state.items.findIndex(i => i.id === id); if(de < 0) return;
+  const n = state.items.length;
+  const alvo = Math.max(0, Math.min(n - 1, para === 'topo' ? 0 : para === 'fim' ? n - 1 : de + para));
+  if(alvo === de) return;
+  const [it] = state.items.splice(de, 1);
+  state.items.splice(alvo, 0, it);
+  lastSort = null;
+  renderRows(); save();
+  const r = rowsEl.querySelector(`.row[data-id="${id}"]`);
+  toast(`“${it.topico}” agora está na posição ${alvo + 1} de ${n}.`, r ? 'Ver' : null, () => {
+    const rr = rowsEl.querySelector(`.row[data-id="${id}"]`);
+    if(rr){ rr.scrollIntoView({ block: 'center', behavior: 'smooth' }); rr.classList.add('flash'); setTimeout(() => rr.classList.remove('flash'), 1500); }
+  });
+}
+let toastTimer = null;
+function toast(msg, acao, fn){
+  toastEl.textContent = '';
+  toastEl.append(el('span', '', msg));
+  if(acao){ const b = el('button', 'btn', acao); b.onclick = () => { hideToast(); fn(); }; toastEl.append(b); }
+  toastEl.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 8000);
+}
+function hideToast(){ toastEl.hidden = true; }
+function openCtx(x, y, entradas){
+  ctx.textContent = '';
+  for(const e of entradas){
+    if(e === '-'){ ctx.append(el('div', 'sep')); continue; }
+    if(e.titulo){ const t = el('div', 'ctx-t'); t.append(el('b', 'chip', e.titulo), el('span', '', e.sub || '')); ctx.append(t); continue; }
+    const b = el('button', 'ctx-i'); b.type = 'button';
+    b.append(el('span', 'ic', e.ic || ''), el('span', '', e.txt));
+    if(e.dis) b.disabled = true;
+    b.onclick = () => { closeCtx(); e.fn(); };
+    ctx.append(b);
+  }
+  ctx.hidden = false;
+  const w = ctx.offsetWidth, h = ctx.offsetHeight;
+  ctx.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px';
+  ctx.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px';
+}
+function closeCtx(){ ctx.hidden = true; }
+function sortEntries(destaque){
+  const ord = ['jlpt', 'categoria', 'cor'].sort((a, b) => (b === destaque) - (a === destaque));
+  return ord.map(by => ({ ic: '⇅', txt: `Ordenar a lista por ${SORTS[by].nome}`, fn: () => sortList(by) }));
+}
+function itemMenu(id, x, y, col){
+  const i = state.items.findIndex(it => it.id === id), it = state.items[i], n = state.items.length;
+  openCtx(x, y, [
+    { titulo: it.topico, sub: `posição ${i + 1} de ${n}` },
+    { ic: '⤒', txt: 'Mover para o topo', dis: i === 0, fn: () => moveItem(id, 'topo') },
+    { ic: '↑', txt: 'Subir 100 posições', dis: i === 0, fn: () => moveItem(id, -100) },
+    { ic: '↓', txt: 'Descer 100 posições', dis: i === n - 1, fn: () => moveItem(id, 100) },
+    { ic: '⤓', txt: 'Mover para o fim', dis: i === n - 1, fn: () => moveItem(id, 'fim') },
+    '-',
+    ...sortEntries(col),
+    '-',
+    { ic: '✎', txt: 'Editar item', fn: () => openEditor(it) },
+  ]);
+}
+rowsEl.addEventListener('contextmenu', e => {
+  const row = e.target.closest('.row'); if(!row) return;
+  e.preventDefault(); closePalette();
+  const cell = e.target.closest('.cell');
+  const col = cell && (cell.dataset.col || (cell.classList.contains('acts') ? 'cor' : null));
+  itemMenu(row.dataset.id, e.clientX, e.clientY, col);
+});
+head.addEventListener('contextmenu', e => {
+  const cell = e.target.closest('.cell'); if(!cell) return;
+  const col = cell.dataset.col || (cell.classList.contains('acts') ? 'cor' : null);
+  if(!SORTS[col]) return;
+  e.preventDefault(); sortList(col);
+});
+document.addEventListener('pointerdown', e => { if(!ctx.hidden && !ctx.contains(e.target)) closeCtx(); });
+window.addEventListener('scroll', closeCtx, true);
+window.addEventListener('blur', closeCtx);
+
+/* ---------- lembrar a posição da rolagem ---------- */
+let scrollTimer = null;
+window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(() => LS.set('scroll', Math.round(scrollY)), 250); });
+
 /* ---------- iniciar ---------- */
 renderHead(); applyColumns(); applyHide(); applyColors();
-pull(true);
+pull(true).then(() => { const y = LS.get('scroll', 0); if(y) requestAnimationFrame(() => window.scrollTo(0, y)); });
 </script>
 </body>
 </html>
