@@ -1,0 +1,87 @@
+{
+ "rev": 1,
+ "columns": [
+  "topico",
+  "leitura",
+  "significado",
+  "estrutura",
+  "uso",
+  "categoria",
+  "jlpt",
+  "sons"
+ ],
+ "items": [
+  {
+   "id": "ex1",
+   "topico": "やる",
+   "leitura": "yaru",
+   "significado": "fazer (por alguém); dar",
+   "estrutura": "[Verbo na forma -te] + やる",
+   "uso": "Use ao fazer algo por alguém de menor posição (ou por animais e plantas). Com iguais ou superiores soa rude.",
+   "categoria": "verbo auxiliar",
+   "sons": "",
+   "cor": "#fb8c00",
+   "jlpt": "N3"
+  },
+  {
+   "id": "ex2",
+   "topico": "食べる",
+   "leitura": "たべる",
+   "significado": "comer",
+   "estrutura": "食べ + ます / ない / て",
+   "uso": "Verbo comum para comer. Forma educada: 食べます.",
+   "categoria": "verbo (ichidan)",
+   "sons": "音: ショク・ジキ\n訓: た(べる)・く(う)",
+   "cor": "#43a047",
+   "jlpt": "N5"
+  },
+  {
+   "id": "ex3",
+   "topico": "水",
+   "leitura": "みず",
+   "significado": "água",
+   "estrutura": "",
+   "uso": "Substantivo comum. お水 é a forma mais polida.",
+   "categoria": "substantivo",
+   "sons": "音: スイ\n訓: みず",
+   "cor": "#1e88e5",
+   "jlpt": "N5"
+  },
+  {
+   "id": "ex4",
+   "topico": "〜てしまう",
+   "leitura": "~te shimau",
+   "significado": "acabar fazendo; fazer por completo",
+   "estrutura": "[Verbo na forma -te] + しまう",
+   "uso": "Ação concluída por completo, ou algo feito sem querer / com arrependimento. Coloquial: 〜ちゃう.",
+   "categoria": "gramática",
+   "sons": "",
+   "cor": "#8e24aa",
+   "jlpt": "N4"
+  },
+  {
+   "id": "ex5",
+   "topico": "きれい",
+   "leitura": "kirei",
+   "significado": "bonito; limpo",
+   "estrutura": "きれい + な + [substantivo]",
+   "uso": "Apesar de terminar em い, é adjetivo na.",
+   "categoria": "adjetivo na",
+   "sons": "",
+   "cor": "",
+   "jlpt": "N5"
+  },
+  {
+   "id": "ex6",
+   "topico": "コーヒー",
+   "leitura": "koohii",
+   "significado": "café",
+   "estrutura": "",
+   "uso": "Palavra estrangeira (do inglês coffee), por isso em katakana.",
+   "categoria": "substantivo",
+   "sons": "",
+   "cor": "#6d4c41",
+   "jlpt": "N5"
+  }
+ ]
+}

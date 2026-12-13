@@ -1,0 +1,6 @@
+# dados pessoais e arquivos gerados localmente
+dados.json
+dados.json.tmp
+backups/
+web/fonts/
+__pycache__/

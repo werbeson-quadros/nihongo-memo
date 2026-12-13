@@ -1,0 +1,14 @@
+NIHONGO MEMO
+============
+
+1. Precisa de Python 3 no Windows (python.org, marque "Add python.exe to PATH").
+2. De dois cliques em iniciar.bat.
+   - Na primeira vez ele baixa as 20 fontes japonesas para web\fonts\.
+   - Depois mostra os enderecos: http://localhost:8765 (neste PC) e
+     http://192.168.x.x:8765 (para celular/outros PCs da mesma rede).
+3. Se o Windows perguntar sobre o Firewall, permita em "Redes privadas".
+   Sua rede Wi-Fi precisa estar marcada como "Privada" no Windows.
+
+Seus itens ficam em dados.json (copia diaria automatica em backups\).
+Porta diferente:  py servidor.py 8766
+Baixar fontes de novo:  py baixar_fontes.py --forcar
