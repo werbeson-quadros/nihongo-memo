@@ -135,7 +135,72 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .row.head .cell.acts{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:context-menu}
 .row.head .cell[data-col="jlpt"],.row.head .cell[data-col="categoria"]{cursor:context-menu}
 .act-more{font-size:18px;line-height:1}
+/* kanji parecidos */
+#stBackFrase{user-select:text;-webkit-user-select:text}
+#stBackFrase .kj{cursor:pointer;border-radius:4px;transition:background .15s}
+#stBackFrase .kj:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#stBackFrase .kj.sel{background:#fdd835;color:#222;box-shadow:0 0 0 2px #fbc02d}
+.kj-hint{text-align:center;font-size:12px;color:var(--muted);margin:-2px 0 6px}
+.cfpop{position:fixed;z-index:85;width:min(440px,94vw);background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:grid;gap:8px}
+.cf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.cf-h .sp{flex:1}
+.cf-h .chip{font-size:22px;padding:0 10px}
+.cfpop input{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 11px;font-size:16px;width:100%}
+.cf-sug{display:grid;gap:2px;max-height:310px;overflow:auto}
+.cf-op{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;border:0;background:transparent;border-radius:9px;padding:6px 8px;cursor:pointer}
+.cf-op.on,.cf-op:hover{background:var(--bg)}
+.cf-op .cf-k{grid-row:span 2;font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:32px;line-height:1.1;text-align:center}
+.cf-op .cf-l{font-size:13px}
+.cf-op .cf-m{font-size:12px;color:var(--muted)}
+.cf-vazio{padding:6px 8px}
+#cfExist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.cf-ja{display:inline-flex;align-items:center;gap:4px;font-size:18px}
+.cf-x{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:15px;padding:0 2px}
+.cf-x:hover{color:var(--accent)}
+.st-conf{display:grid;gap:10px;margin-top:14px}
+.st-conf:empty{display:none}
+.cf-tit{font-size:13px;font-weight:600;color:#b26a00;border-top:1px solid var(--line);padding-top:12px}
+.cf-blk{background:color-mix(in srgb,#ffb300 9%,var(--paper));border:1px solid color-mix(in srgb,#ffb300 35%,var(--line));border-radius:12px;padding:10px 12px;display:grid;gap:6px;cursor:default}
+.cf-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cf-par{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.cf-big{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:40px;line-height:1;min-width:46px;text-align:center}
+.cf-par.nafrase .cf-big{color:var(--accent)}
+.cf-cap{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cf-lei{font-size:13px}
+.cf-sig{font-size:13px;font-weight:600}
+.cf-vs{font-size:22px;color:var(--muted)}
+.cf-del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;align-self:flex-start}
+.cf-del:hover{color:var(--accent)}
+.cf-dif{font-size:14px}
+.cf-dica{font-size:13px;color:var(--muted)}
+.cf-exs{display:grid;gap:2px;font-size:13px}
+.cf-exj{font-family:'Noto Sans JP',sans-serif}
+.cf-st{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cf-st.err{color:var(--accent)}
 /* revisao */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg label{padding:7px 14px;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.asm{width:min(760px,100%);display:grid;gap:16px;margin-bottom:16px}
+.asm-q{font-size:21px;font-weight:600;text-align:center}
+.asm-qt{font-size:12px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em;margin-bottom:-10px}
+.asm-ans{min-height:76px;border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--paper)}
+.asm-ph{color:var(--muted);font-size:13px}
+.asm-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px}
+.pc{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(20px,3.4vw,28px);padding:6px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--paper);box-shadow:0 2px 0 var(--line);cursor:pointer;line-height:1.3}
+.pc:hover{border-color:var(--muted)}
+.asm-ans .pc{background:var(--bg)}
+.pc.ch{min-width:52px;padding:6px 10px;text-align:center}
+.asm.dificil .asm-ans,.asm.dificil .asm-pool{gap:6px}
+.pc.bad{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+.pc.ok{border-color:#43a047;background:color-mix(in srgb,#43a047 12%,var(--paper));cursor:default}
+.asm-msg{text-align:center;font-size:14px;min-height:20px;color:var(--muted)}
+.asm-msg.err{color:var(--accent)} .asm-msg.ok{color:#2e7d32;font-weight:600}
+.st-stage.montar > .card{margin-top:0}
+.st-stage > .asm{flex:none}
+.st-stage.montar .card{cursor:default;min-height:0}
 #revDlg .box{padding:18px 20px;display:grid;gap:12px}
 #revDlg h2{margin:0;font-size:18px}
 .muted{color:var(--muted);font-size:13px;margin:0}
@@ -153,7 +218,8 @@ dialog h2{margin:0 0 4px;font-size:18px}
 #stProg{font-size:14px;color:var(--muted)}
 .bar2{height:4px;background:var(--line);position:relative}
 .bar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .3s}
-.st-stage{flex:1;display:grid;place-items:center;padding:16px;overflow:auto}
+.st-stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px;overflow:auto;min-height:0}
+.st-stage > .card,.st-stage > .st-end{margin-block:auto;flex:none}  /* centraliza sem cortar o topo quando é mais alto que a tela */
 .card{width:min(760px,100%);min-height:min(420px,60vh);background:var(--paper);border:1px solid var(--line);border-radius:18px;
   box-shadow:var(--shadow);padding:28px 26px;display:grid;cursor:pointer;user-select:none}
 .card .back{display:none}
@@ -162,6 +228,16 @@ dialog h2{margin:0 0 4px;font-size:18px}
 @keyframes flipIn{from{opacity:0;transform:rotateY(70deg)}to{opacity:1;transform:none}}
 .front{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;animation:flipIn .35s ease}
 .st-frase{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(28px,5vw,46px);line-height:1.35}
+.st-fraseRow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.st-fraseRow .st-frase.small{margin-bottom:0}
+.tts{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:19px;display:grid;place-items:center;padding:0}
+.tts:hover{border-color:var(--muted)}
+.falando{border-color:var(--accent) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);animation:pulso 1s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 12%,transparent)}}
+button.chip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:inherit}
+button.chip:hover{border-color:var(--muted)}
+button.chip .spk{font-size:13px;opacity:.6}
+.forma b[data-tts]{cursor:pointer;border-bottom:1px dashed var(--muted)}
 .st-frase.small{font-size:clamp(22px,3.4vw,30px);text-align:center;margin-bottom:6px}
 .st-frase mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-radius:4px;padding:0 2px}
 .st-leit{color:var(--muted);font-size:18px;text-align:center}
@@ -203,6 +279,13 @@ dialog h2{margin:0 0 4px;font-size:18px}
 
 <div class="pop" id="pop" hidden></div>
 <div class="ctx" id="ctx" hidden></div>
+<div class="cfpop" id="cfPop" hidden>
+  <div class="cf-h"><span>Kanji parecido com</span><span id="cfSel"></span><span class="sp"></span><button type="button" class="cf-x" id="cfFechar" title="Fechar (Esc)">✕</button></div>
+  <div id="cfExist" hidden></div>
+  <input id="cfIn" autocomplete="off" placeholder="Digite em romaji, hiragana ou o kanji (ex.: motsu, もつ, 持)">
+  <div class="cf-sug" id="cfSug"></div>
+  <div class="muted" id="cfNota" style="font-size:12px"></div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <dialog id="revDlg">
@@ -211,6 +294,17 @@ dialog h2{margin:0 0 4px;font-size:18px}
     <p class="muted" id="revInfo"></p>
     <div class="revitems" id="revItems"></div>
     <p class="muted" id="revGen"></p>
+    <div class="f"><label>Modo de treino</label>
+      <div class="seg" id="revModo">
+        <label><input type="radio" name="revModo" value="flash" checked>🎴 Flashcards</label>
+        <label><input type="radio" name="revModo" value="montar">🧩 Montar frases</label>
+      </div></div>
+    <div class="f" id="revDifBox"><label>Dificuldade</label>
+      <div class="seg">
+        <label><input type="radio" name="revDif" value="normal" checked>Normal: blocos</label>
+        <label><input type="radio" name="revDif" value="dificil">Difícil: cada caractere</label>
+      </div></div>
+    <p class="muted" id="revModoTxt"></p>
     <div class="f" style="max-width:220px"><label for="revQtd">Quantidade de frases</label><input type="number" id="revQtd" min="1" max="40"></div>
     <div id="revSaved" hidden><button type="button" class="btn" id="revUseSaved"></button></div>
     <div class="loading" id="revLoading" hidden><div class="spin"></div><span>Gerando frases… <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
@@ -224,11 +318,19 @@ dialog h2{margin:0 0 4px;font-size:18px}
 <div id="study" hidden>
   <div class="st-top">
     <b>Revisão</b><span id="stProg"></span><span class="sp"></span>
+    <button class="btn" id="stSom" hidden title="Falar o som de cada peça ao tocar nela">🔊 Som das peças</button>
     <button class="btn" id="stShuffle">Embaralhar</button>
     <button class="btn" id="stClose">Fechar ✕</button>
   </div>
   <div class="bar2"><i id="stBar"></i></div>
-  <div class="st-stage">
+  <div class="st-stage" id="stStage">
+    <div class="asm" id="asm" hidden>
+      <div class="asm-qt" id="asmQt">Monte a frase em japonês</div>
+      <div class="asm-q" id="asmQ"></div>
+      <div class="asm-ans" id="asmAns"></div>
+      <div class="asm-pool" id="asmPool"></div>
+      <div class="asm-msg" id="asmMsg"></div>
+    </div>
     <div class="card" id="card">
       <div class="front">
         <div class="st-frase" id="stFront"></div>
@@ -236,11 +338,13 @@ dialog h2{margin:0 0 4px;font-size:18px}
         <div class="hint">toque no cartão ou aperte espaço para virar</div>
       </div>
       <div class="back">
-        <div class="st-frase small" id="stBackFrase"></div>
+        <div class="st-fraseRow"><div class="st-frase small" id="stBackFrase"></div><button type="button" class="tts" id="ttsFrase" title="Ouvir a frase" data-tts="">🔊</button></div>
+        <div class="kj-hint">toque nos kanji da frase (ou selecione) para marcar um kanji que você confunde</div>
         <div class="st-leit" id="stBackLeit"></div>
         <div class="st-rom" id="stRom"></div>
         <div class="st-trad" id="stTrad"></div>
         <div class="st-itens" id="stItens"></div>
+        <div class="st-conf" id="stConf"></div>
       </div>
     </div>
     <div class="st-end" id="stEnd" hidden></div>
@@ -251,6 +355,9 @@ dialog h2{margin:0 0 4px;font-size:18px}
     <button class="btn primary" id="stFlip">Virar</button>
     <button class="btn" id="stWrong" hidden>✗ Errei</button>
     <button class="btn primary" id="stRight" hidden>✓ Acertei</button>
+    <button class="btn" id="stClear" hidden>Limpar</button>
+    <button class="btn" id="stReveal" hidden>Ver resposta</button>
+    <button class="btn primary" id="stCheck" hidden>Verificar</button>
     <button class="btn" id="stNext">Próxima →</button>
   </div>
 </div>
@@ -755,7 +862,26 @@ async function openReview(){
 $('#revBtn').onclick = openReview;
 $('#revCancel').onclick = () => { if(revAbort) revAbort.abort(); revBusy(false); revDlg.close(); };
 revDlg.addEventListener('close', () => { if(revAbort) revAbort.abort(); revBusy(false); });
-$('#revUseSaved').onclick = () => { if(revSaved){ revDlg.close(); startStudy(revSaved.cards); } };
+const modoSel = () => (document.querySelector('input[name=revModo]:checked') || {}).value || 'flash';
+const difSel = () => (document.querySelector('input[name=revDif]:checked') || {}).value || 'normal';
+function modoTxt(){
+  $('#revDifBox').hidden = modoSel() !== 'montar';
+  $('#revModoTxt').textContent = modoSel() === 'montar'
+    ? (difSel() === 'dificil'
+      ? 'Você vê a tradução e monta a frase posicionando cada kanji e cada kana separadamente.'
+      : 'Você vê a tradução e monta a frase em japonês tocando nas peças embaralhadas, na ordem certa.')
+    : 'Você vê a frase em japonês e vira o cartão para conferir a tradução e a explicação.';
+}
+document.querySelectorAll('input[name=revModo]').forEach(r => {
+  if(r.value === LS.get('revModo', 'flash')) r.checked = true;
+  r.onchange = () => { LS.set('revModo', modoSel()); modoTxt(); };
+});
+document.querySelectorAll('input[name=revDif]').forEach(r => {
+  if(r.value === LS.get('revDif', 'normal')) r.checked = true;
+  r.onchange = () => { LS.set('revDif', difSel()); modoTxt(); };
+});
+modoTxt();
+$('#revUseSaved').onclick = () => { if(revSaved){ revDlg.close(); startStudy(revSaved.cards, null, modoSel(), difSel()); } };
 $('#revGo').onclick = async () => {
   $('#revErr').hidden = true; revBusy(true);
   revAbort = new AbortController();
@@ -764,7 +890,7 @@ $('#revGo').onclick = async () => {
       body: JSON.stringify({ ids: revIds, quantidade: +$('#revQtd').value || 10 }) });
     const j = await r.json().catch(() => ({ erro: 'resposta inválida do servidor' }));
     if(!r.ok) throw new Error(j.erro || ('erro ' + r.status));
-    revAbort = null; revDlg.close(); startStudy(j.cards);
+    revAbort = null; revDlg.close(); startStudy(j.cards, null, modoSel(), difSel());
   }catch(e){
     if(e.name === 'AbortError') return;
     revBusy(false);
@@ -773,17 +899,360 @@ $('#revGo').onclick = async () => {
   }finally{ revAbort = null; }
 };
 
+/* ---------- TTS (voz em japonês do navegador) ---------- */
+const TTS = { voz: null, btn: null, ok: 'speechSynthesis' in window };
+function escolherVoz(){
+  if(!TTS.ok) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+  const pref = ['Nanami', 'Natural', 'Google', 'Kyoko', 'O-ren', 'Haruka', 'Ayumi', 'Otoya', 'Ichiro'];
+  vs.sort((a, b) => {
+    const pa = pref.findIndex(p => a.name.includes(p)), pb = pref.findIndex(p => b.name.includes(p));
+    return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+  });
+  TTS.voz = vs[0] || null;
+}
+if(TTS.ok){ escolherVoz(); speechSynthesis.onvoiceschanged = escolherVoz; }
+function falarAgora(texto){
+  // fala na hora, interrompendo o que estiver tocando (usado nas peças da montagem)
+  if(!TTS.ok) return;
+  texto = String(texto || '').trim(); if(!texto || /^[っッー]+$/.test(texto)) return;
+  speechSynthesis.cancel();
+  if(TTS.btn){ TTS.btn.classList.remove('falando'); TTS.btn = null; }
+  if(!TTS.voz) escolherVoz();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'ja-JP'; if(TTS.voz) u.voice = TTS.voz; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+function falar(texto, btn){
+  if(!TTS.ok){ toast('Este navegador não tem leitura em voz alta.'); return; }
+  texto = String(texto || '').trim(); if(!texto) return;
+  const mesmo = TTS.btn === btn && speechSynthesis.speaking;
+  speechSynthesis.cancel();
+  if(TTS.btn) TTS.btn.classList.remove('falando');
+  TTS.btn = null;
+  if(mesmo) return;                         // segundo clique para a leitura
+  if(!TTS.voz) escolherVoz();
+  if(!TTS.voz){
+    toast('Não encontrei voz em japonês neste aparelho. No Windows: Configurações › Hora e idioma › Fala › adicionar Japonês. O Edge e o Chrome já costumam ter uma.');
+  }
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'ja-JP'; if(TTS.voz) u.voice = TTS.voz; u.rate = 0.9;
+  if(btn){ TTS.btn = btn; btn.classList.add('falando'); }
+  u.onend = u.onerror = () => { if(btn) btn.classList.remove('falando'); if(TTS.btn === btn) TTS.btn = null; };
+  speechSynthesis.speak(u);
+}
+const temKanji = t => /[一-鿿々]/.test(t);
+const soKana = t => /^[぀-ヿー〜～・、\s/／]+$/.test(t);
+function textoTopico(it, topico){
+  // o que ler para um tópico: a leitura em hiragana quando há kanji; sem 〜, sem (descrições)
+  let t = topico || '';
+  if(it && temKanji(t) && it.leitura && soKana(it.leitura)) t = it.leitura;
+  return t.replace(/\s*\(.*?\)\s*/g, '').replace(/[〜～~]/g, '').replace(/\s*[\/／]\s*/g, '、').trim();
+}
+
+/* ---------- kanji parecidos (confusões) ---------- */
+let confs = [];
+const KJ = /[㐀-鿿々]/;
+const kataParaHira = s => String(s || '').replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const R2K = (() => {
+  const m = { a:'あ', i:'い', u:'う', e:'え', o:'お', n:'ん' };
+  const linhas = { k:'かきくけこ', s:'さしすせそ', t:'たちつてと', n:'なにぬねの', h:'はひふへほ', m:'まみむめも', r:'らりるれろ',
+    g:'がぎぐげご', z:'ざじずぜぞ', d:'だぢづでど', b:'ばびぶべぼ', p:'ぱぴぷぺぽ', y:'や-ゆ-よ', w:'わ--を-'.replace(/-/g, '-') };
+  for(const [c, ks] of Object.entries(linhas)) [...ks].forEach((k, i) => { if(k !== '-') m[c + 'aiueo'[i]] = k; });
+  Object.assign(m, { shi:'し', chi:'ち', tsu:'つ', fu:'ふ', ji:'じ', wo:'を', wa:'わ', vu:'ゔ', la:'ぁ', li:'ぃ', lu:'ぅ', le:'ぇ', lo:'ぉ',
+    xa:'ぁ', xi:'ぃ', xu:'ぅ', xe:'ぇ', xo:'ぉ', ltu:'っ', xtu:'っ', lya:'ゃ', lyu:'ゅ', lyo:'ょ' });
+  const yo = { ky:'き', sh:'し', sy:'し', ch:'ち', ty:'ち', cy:'ち', ny:'に', hy:'ひ', my:'み', ry:'り', gy:'ぎ', j:'じ', jy:'じ', zy:'じ', by:'び', py:'ぴ', dy:'ぢ' };
+  for(const [c, k] of Object.entries(yo)){ m[c + 'a'] = k + 'ゃ'; m[c + 'u'] = k + 'ゅ'; m[c + 'o'] = k + 'ょ'; }
+  m.she = 'しぇ'; m.che = 'ちぇ'; m.je = 'じぇ'; m.fa = 'ふぁ'; m.fi = 'ふぃ'; m.fe = 'ふぇ'; m.fo = 'ふぉ'; m.ti = 'てぃ'; m.di = 'でぃ';
+  return m;
+})();
+function romajiParaKana(s){
+  s = s.toLowerCase(); let out = '', i = 0;
+  while(i < s.length){
+    const c = s[i];
+    if(!/[a-z'-]/.test(c)){ out += c; i++; continue; }
+    if(c === '-'){ out += 'ー'; i++; continue; }
+    if(c === "'"){ i++; continue; }
+    if(i + 1 < s.length && c === s[i + 1] && !'aeioun'.includes(c)){ out += 'っ'; i++; continue; }
+    if(c === 'n'){
+      const nx = s[i + 1];
+      if(nx === undefined){ out += 'ん'; i++; continue; }
+      if(nx === "'"){ out += 'ん'; i += 2; continue; }
+      if(nx === 'n'){ out += 'ん'; i += /[aeiouy]/.test(s[i + 2] || '') ? 1 : 2; continue; }
+      if(!/[aeiouy]/.test(nx)){ out += 'ん'; i++; continue; }
+    }
+    let ok = null;
+    for(const L of [3, 2, 1]){ const ch = s.substr(i, L); if(R2K[ch]){ ok = ch; break; } }
+    if(ok){ out += R2K[ok]; i += ok.length; } else { out += c; i++; }
+  }
+  return out;
+}
+
+/* dicionário de kanji: web/dados/kanji.json (baixado) + kanji e palavras da sua lista */
+const KD = { porK: new Map(), lista: [], palavras: [], completo: false, prom: null };
+function carregarDic(){
+  if(KD.prom) return KD.prom;
+  KD.prom = (async () => {
+    try{
+      const r = await fetch('dados/kanji.json', { cache: 'force-cache' });
+      if(r.ok){ for(const [k, on, kun, m, j, f] of await r.json()) KD.porK.set(k, { k, on, kun, m, j, f }); KD.completo = true; }
+    }catch{}
+    for(const it of state.items){
+      for(const ln of (it.sons || '').split('\n')){
+        const mm = ln.match(/^\s*(\S)\s*:\s*([^／]*)(?:／(.*))?$/);
+        if(!mm || !KJ.test(mm[1]) || KD.porK.has(mm[1])) continue;
+        KD.porK.set(mm[1], { k: mm[1], on: mm[2].split('・').map(x => kataParaHira(x.trim())).filter(Boolean),
+          kun: (mm[3] || '').split('・').map(x => x.trim().replace(/\((.*?)\)/, '.$1')).filter(Boolean), m: '', j: 0, f: 0 });
+      }
+    }
+    KD.lista = [...KD.porK.values()];
+    KD.palavras = state.items.filter(it => temKanji(it.topico) && !/[〜～ ()]/.test(it.topico) && soKana(it.leitura))
+      .map(it => ({ k: it.topico, on: [], kun: [], r: [it.leitura], m: it.significado, palavra: true }));
+  })();
+  return KD.prom;
+}
+const fmtKun = r => r.replace(/^-|-$/g, '').replace(/\.(.+)$/, '($1)');
+const leiturasDe = e => [...new Set([...(e.on || []).slice(0, 2), ...(e.kun || []).map(fmtKun).slice(0, 3)])].join('・');
+function infoKanji(t){
+  // leitura e significado para mostrar (1 kanji: dicionário; palavra: sua lista)
+  const it = state.items.find(i => i.topico === t);
+  if(it && soKana(it.leitura)) return { leitura: it.leitura, sig: it.significado };
+  if([...t].length === 1 && KD.porK.has(t)){
+    const e = KD.porK.get(t);
+    return { leitura: leiturasDe(e), sig: e.m ? e.m + ' (inglês)' : '' };
+  }
+  return { leitura: '', sig: '' };
+}
+function buscarKanji(q, excluir, palavraPrimeiro){
+  q = q.trim(); if(!q) return [];
+  if(KJ.test(q)){
+    const kanjis = [...new Set([...q].filter(c => KJ.test(c)))];
+    const r = kanjis.map(k => KD.porK.get(k) || { k, on: [], kun: [], m: '' });
+    if(kanjis.join('') !== q.replace(/[^㐀-鿿々]/g, '') || kanjis.length > 1) r.unshift({ k: q.replace(/[^㐀-鿿々]/g, ''), on: [], kun: [], m: '', palavra: true });
+    return r.filter(e => !excluir.has(e.k)).slice(0, 8);
+  }
+  let h = kataParaHira(romajiParaKana(q)).replace(/[a-z]+$/i, '');
+  if(!h) return [];
+  const sc = r => r === h ? 100 : (r.startsWith(h) ? 60 - Math.min(30, r.length - h.length) : 0);
+  const res = [];
+  for(const e of KD.lista){
+    let best = 0;
+    for(const r of e.on) best = Math.max(best, sc(r));
+    for(const r of e.kun){ const full = r.replace(/[-.]/g, ''), base = r.replace(/^-/, '').split('.')[0]; best = Math.max(best, sc(full), sc(base) - 8); }
+    if(best && !excluir.has(e.k)) res.push({ ...e, sc: best });
+  }
+  // seleção de 1 kanji: kanji sozinhos primeiro; seleção de palavra (2+ kanji): palavras primeiro
+  for(const w of KD.palavras){ const best = Math.max(...w.r.map(sc)); if(best && !excluir.has(w.k)) res.push({ ...w, sc: best + (palavraPrimeiro ? 6 : -12) }); }
+  res.sort((a, b) => b.sc - a.sc || (a.f || 99999) - (b.f || 99999));
+  return res.slice(0, 8);
+}
+
+/* seleção de kanji no verso */
+const kjSel = new Set();
+function unidadesSel(){
+  const idx = [...kjSel].sort((a, b) => a - b), fr = study.atual ? study.atual.frase : '';
+  const us = []; let cur = '', ant = -2;
+  for(const i of idx){ if(i === ant + 1) cur += fr[i]; else { if(cur) us.push(cur); cur = fr[i]; } ant = i; }
+  if(cur) us.push(cur);
+  return us;
+}
+function pintarSel(){ document.querySelectorAll('#stBackFrase .kj').forEach(s => s.classList.toggle('sel', kjSel.has(+s.dataset.i))); }
+function limparSel(){ kjSel.clear(); pintarSel(); fecharCf(); }
+$('#stBackFrase').addEventListener('mouseup', () => {
+  const s = getSelection(); if(!s || s.isCollapsed) return;
+  const spans = [...document.querySelectorAll('#stBackFrase .kj')].filter(sp => s.containsNode(sp, true));
+  s.removeAllRanges();
+  if(!spans.length) return;
+  kjSel.clear(); spans.forEach(sp => kjSel.add(+sp.dataset.i)); pintarSel(); abrirCf();
+  cfIgnorarClique = true; setTimeout(() => cfIgnorarClique = false, 50);
+});
+let cfIgnorarClique = false;
+function cliqueKanji(sp){
+  if(cfIgnorarClique) return;
+  const i = +sp.dataset.i;
+  if(kjSel.has(i)) kjSel.delete(i); else kjSel.add(i);
+  pintarSel();
+  if(kjSel.size) abrirCf(); else fecharCf();
+}
+
+/* popup com autocomplete */
+const cfPop = $('#cfPop'), cfIn = $('#cfIn'), cfSug = $('#cfSug');
+let cfLista = [], cfAtivo = 0;
+async function abrirCf(){
+  const us = unidadesSel(); if(!us.length){ fecharCf(); return; }
+  const box = $('#cfSel'); box.textContent = '';
+  us.forEach(u => box.append(el('b', 'chip', u)));
+  pintarExistentes(us);
+  cfPop.hidden = false; posicionarCf();
+  cfIn.focus();
+  await carregarDic();
+  $('#cfNota').textContent = KD.completo ? '' : 'Dicionário completo de kanji ainda não baixado: sugerindo só os kanji da sua lista. Feche e abra o iniciar.bat com internet para baixar.';
+  sugerir();
+}
+function posicionarCf(){
+  const r = $('#stBackFrase').getBoundingClientRect(), w = cfPop.offsetWidth;
+  cfPop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  const h = cfPop.offsetHeight;
+  cfPop.style.top = (r.bottom + 10 + h < innerHeight ? r.bottom + 10 : Math.max(8, r.top - h - 10)) + 'px';
+}
+function fecharCf(){ cfPop.hidden = true; cfIn.value = ''; cfSug.textContent = ''; }
+function pintarExistentes(us){
+  const box = $('#cfExist'); box.textContent = '';
+  const lig = confs.filter(c => us.includes(c.a) || us.includes(c.b));
+  if(!lig.length){ box.hidden = true; return; }
+  box.hidden = false;
+  box.append(el('span', 'muted', 'Já marcados: '));
+  for(const c of lig){
+    const outro = us.includes(c.a) ? c.b : c.a;
+    const ch = el('span', 'chip cf-ja', outro);
+    const x = el('button', 'cf-x', '×'); x.type = 'button'; x.title = 'Remover';
+    x.onclick = () => removerConf(c);
+    ch.append(x); box.append(ch);
+  }
+}
+function sugerir(){
+  const excl = new Set(unidadesSel());
+  cfLista = buscarKanji(cfIn.value, excl, [...excl].some(u => [...u].length > 1)); cfAtivo = 0;
+  cfSug.textContent = '';
+  if(cfIn.value.trim() && !cfLista.length){ cfSug.append(el('div', 'muted cf-vazio', 'Nenhum kanji com essa leitura.')); }
+  cfLista.forEach((e, n) => {
+    const b = el('button', 'cf-op' + (n === cfAtivo ? ' on' : '')); b.type = 'button';
+    const inf = e.palavra ? { leitura: (e.r || [])[0] || '', sig: e.m || '' } : { leitura: leiturasDe(e), sig: e.m || '' };
+    b.append(el('span', 'cf-k', e.k), el('span', 'cf-l', inf.leitura), el('span', 'cf-m', inf.sig));
+    b.onmousedown = ev => ev.preventDefault();
+    b.onclick = () => escolherCf(e.k);
+    cfSug.append(b);
+  });
+  posicionarCf();
+}
+cfIn.addEventListener('input', sugerir);
+cfIn.addEventListener('keydown', e => {
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault(); if(!cfLista.length) return;
+    cfAtivo = (cfAtivo + (e.key === 'ArrowDown' ? 1 : cfLista.length - 1)) % cfLista.length;
+    [...cfSug.children].forEach((b, n) => b.classList.toggle('on', n === cfAtivo));
+  } else if(e.key === 'Enter'){
+    e.preventDefault(); if(cfLista[cfAtivo]) escolherCf(cfLista[cfAtivo].k);
+  } else if(e.key === 'Escape'){ e.preventDefault(); limparSel(); }
+});
+$('#cfFechar').onclick = limparSel;
+document.addEventListener('pointerdown', e => {
+  if(!cfPop.hidden && !cfPop.contains(e.target) && !e.target.closest('#stBackFrase')) limparSel();
+});
+async function escolherCf(alvo){
+  const us = unidadesSel().filter(u => u !== alvo);
+  for(const u of us){
+    try{
+      const r = await fetch('api/confusoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: u, b: alvo }) });
+      const j = await r.json();
+      if(!r.ok) throw new Error(j.erro || r.status);
+      confs = j;
+    }catch(err){ toast('Não consegui salvar: ' + err.message); return; }
+  }
+  toast(`Marcado: ${us.join('、')} ↔ ${alvo}. O Antigravity vai preparar a explicação da diferença.`);
+  cfIn.value = ''; sugerir(); pintarExistentes(unidadesSel()); renderConf(); vigiarConfs();
+}
+async function removerConf(c){
+  try{
+    const r = await fetch('api/confusoes?id=' + encodeURIComponent(c.id), { method: 'DELETE' });
+    confs = await r.json();
+  }catch{ toast('Não consegui remover.'); return; }
+  if(!cfPop.hidden) pintarExistentes(unidadesSel());
+  renderConf();
+  toast(`Removido: ${c.a} ↔ ${c.b}`, 'Desfazer', async () => {
+    const r = await fetch('api/confusoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: c.a, b: c.b }) });
+    confs = await r.json(); renderConf(); vigiarConfs();
+  });
+}
+
+/* bloco "kanji que você confunde" no verso */
+function renderConf(){
+  const box = $('#stConf'); box.textContent = '';
+  const c = study.atual; if(!c) return;
+  const grupos = new Map();
+  for(const e of confs){
+    let x, y, inv;
+    if(c.frase.includes(e.a)){ x = e.a; y = e.b; inv = false; }
+    else if(c.frase.includes(e.b)){ x = e.b; y = e.a; inv = true; }
+    else continue;
+    if(!grupos.has(x)) grupos.set(x, []);
+    grupos.get(x).push({ e, y, inv });
+  }
+  if(!grupos.size) return;
+  carregarDic().then(() => { if(study.atual === c && !box.dataset.dic){ box.dataset.dic = 1; renderConf(); } });
+  box.append(el('div', 'cf-tit', '⚠ Kanji que você costuma confundir'));
+  for(const [x, lista] of grupos){
+    for(const { e, y, inv } of lista){
+      const ex = e.explicacao || null;
+      const ladoX = ex ? (inv ? ex.b : ex.a) : null, ladoY = ex ? (inv ? ex.a : ex.b) : null;
+      const local = (c.confusoes || []).find(k => (k.na_frase === x && k.similar === y));
+      const ix = infoKanji(x), iy = infoKanji(y);
+      const par = (t, lado, inf, extra, naFrase) => {
+        const d = el('div', 'cf-par' + (naFrase ? ' nafrase' : ''));
+        d.append(el('span', 'cf-big', t));
+        const tx = el('div', 'cf-txt');
+        tx.append(el('div', 'cf-cap', naFrase ? 'na frase' : 'parecido'));
+        tx.append(el('div', 'cf-lei', (lado && lado.leitura) || (extra && extra.leitura) || inf.leitura || '—'));
+        tx.append(el('div', 'cf-sig', (lado && lado.significado) || (extra && extra.sig) || inf.sig || ''));
+        d.append(tx); return d;
+      };
+      const row = el('div', 'cf-row');
+      row.append(par(x, ladoX, ix, null, true), el('span', 'cf-vs', '≠'),
+                 par(y, ladoY, iy, local ? { leitura: local.leitura_similar, sig: local.significado_similar } : null, false));
+      const del = el('button', 'cf-del', '×'); del.type = 'button'; del.title = 'Não confundo mais: remover';
+      del.onclick = ev => { ev.stopPropagation(); removerConf(e); };
+      row.append(del);
+      const blk = el('div', 'cf-blk'); blk.append(row);
+      const dif = (local && local.diferenca) || (ex && ex.diferenca);
+      if(dif) blk.append(el('div', 'cf-dif', dif));
+      if(ex && ex.dica) blk.append(el('div', 'cf-dica', '💡 ' + ex.dica));
+      if(ex && ex.exemplos && ex.exemplos.length){
+        const ul = el('div', 'cf-exs');
+        ex.exemplos.forEach(z => { const li = el('div', 'cf-exl'); li.append(el('span', 'cf-exj', z.frase), el('span', 'muted', ' — ' + z.traducao)); ul.append(li); });
+        blk.append(ul);
+      }
+      if(!dif){
+        if(e.status === 'erro'){
+          const p = el('div', 'cf-st err', 'Não consegui gerar a explicação com o Antigravity. ');
+          const b = el('button', 'btn', 'Tentar de novo'); b.type = 'button';
+          b.onclick = async ev => { ev.stopPropagation(); confs = await (await fetch('api/confusoes/explicar?id=' + encodeURIComponent(e.id), { method: 'POST' })).json(); renderConf(); vigiarConfs(); };
+          p.append(b); blk.append(p);
+        } else blk.append(el('div', 'cf-st', '⏳ O Antigravity está preparando a explicação da diferença…'));
+      }
+      box.append(blk);
+    }
+  }
+}
+let vigia = null;
+function vigiarConfs(){
+  clearInterval(vigia);
+  vigia = setInterval(async () => {
+    if(!confs.some(c => c.status === 'pendente' || c.status === 'gerando')){ clearInterval(vigia); return; }
+    try{
+      const novo = await (await fetch('api/confusoes', { cache: 'no-store' })).json();
+      if(JSON.stringify(novo) !== JSON.stringify(confs)){ confs = novo; renderConf(); }
+    }catch{}
+  }, 4000);
+}
+async function carregarConfs(){
+  try{ confs = await (await fetch('api/confusoes', { cache: 'no-store' })).json(); }catch{}
+  vigiarConfs();
+}
+
 /* ---------- revisão: flashcards ---------- */
-const study = { cards: [], order: [], pos: 0, flipped: false, res: {} };
+const study = { cards: [], order: [], pos: 0, flipped: false, res: {}, modo: 'flash', dif: 'normal' };
 const card = $('#card');
 function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function startStudy(cards, order){
+function startStudy(cards, order, modo, dif){
+  carregarDic().then(() => { asm.us = null; });
+  if(modo) study.modo = modo;
+  if(dif) study.dif = dif;
   study.cards = cards; study.order = order || shuffle(cards.map((_, i) => i));
   study.pos = 0; study.res = {};
   $('#study').hidden = false; document.body.style.overflow = 'hidden';
   showCard();
 }
-function closeStudy(){ $('#study').hidden = true; document.body.style.overflow = ''; }
+function closeStudy(){ if(TTS.ok) speechSynthesis.cancel(); limparSel(); $('#study').hidden = true; document.body.style.overflow = ''; }
 function marcarFrase(target, frase, termos){
   target.textContent = '';
   const on = new Array(frase.length).fill(false);
@@ -794,39 +1263,57 @@ function marcarFrase(target, frase, termos){
   let i = 0;
   while(i < frase.length){
     let j = i; while(j < frase.length && on[j] === on[i]) j++;
-    const pedaco = frase.slice(i, j);
-    target.append(on[i] ? el('mark', '', pedaco) : pedaco);
+    const box = on[i] ? el('mark', '') : document.createDocumentFragment();
+    for(let k = i; k < j; k++){
+      const ch = frase[k];
+      if(KJ.test(ch)){ const sp = el('span', 'kj', ch); sp.dataset.i = k; box.append(sp); } else box.append(ch);
+    }
+    target.append(box);
     i = j;
   }
 }
 function showCard(){
+  if(TTS.ok) speechSynthesis.cancel();
   const done = study.pos >= study.order.length;
   card.hidden = done; $('#stEnd').hidden = !done;
-  ['stPrev','stLeit','stFlip','stNext','stWrong','stRight'].forEach(id => $('#' + id).hidden = done);
+  const montar = study.modo === 'montar';
+  ['stPrev','stLeit','stFlip','stNext','stWrong','stRight','stCheck','stClear','stReveal'].forEach(id => $('#' + id).hidden = done);
+  $('#asm').hidden = done || !montar;
+  $('#stSom').hidden = !montar;
+  $('#stStage').classList.toggle('montar', montar && !done);
+  $('#stNext').classList.remove('primary');
   $('#stBar').style.width = (100 * Math.min(study.pos, study.order.length) / study.order.length) + '%';
   if(done){ showEnd(); return; }
   const c = study.cards[study.order[study.pos]];
+  study.atual = c; kjSel.clear(); fecharCf(); delete $('#stConf').dataset.dic;
   $('#stProg').textContent = `${study.pos + 1} / ${study.order.length}`;
   study.flipped = false; card.classList.remove('flipped');
   $('#stFront').textContent = c.frase;
   $('#stFrontLeit').textContent = c.leitura; $('#stFrontLeit').hidden = true;
   marcarFrase($('#stBackFrase'), c.frase, c.itens.map(u => u.na_frase || u.topico));
+  $('#ttsFrase').dataset.tts = (c.leitura && soKana(c.leitura.replace(/[。、！？!?.,]/g, ''))) ? c.leitura : c.frase;
   $('#stBackLeit').textContent = c.leitura; $('#stRom').textContent = c.romaji; $('#stTrad').textContent = c.traducao;
   const box = $('#stItens'); box.textContent = '';
   for(const u of c.itens){
     const it = findItem(u.id), d = el('div', 'st-it');
-    d.append(el('span', 'chip', it ? it.topico : u.topico));
+    const top = it ? it.topico : u.topico;
+    const ch = el('button', 'chip'); ch.type = 'button'; ch.title = 'Ouvir'; ch.dataset.tts = textoTopico(it, top);
+    ch.append(el('span', '', top), el('span', 'spk', '🔊'));
+    d.append(ch);
     const f = el('div', 'forma');
-    if(u.na_frase && u.na_frase !== (it ? it.topico : u.topico)){ f.append('na frase: '); f.append(el('b', '', u.na_frase)); }
+    if(u.na_frase && u.na_frase !== (it ? it.topico : u.topico)){ f.append('na frase: '); const nb = el('b', '', u.na_frase); nb.dataset.tts = u.na_frase; nb.title = 'Ouvir como aparece na frase'; f.append(nb); }
     if(it && it.significado) f.append((f.childNodes.length ? ' · ' : '') + it.significado);
     d.append(f, el('div', 'fn', u.funcao));
     box.append(d);
   }
-  $('#stLeit').hidden = false; $('#stFlip').hidden = false; $('#stWrong').hidden = true; $('#stRight').hidden = true;
+  $('#stLeit').hidden = montar; $('#stFlip').hidden = montar; $('#stWrong').hidden = true; $('#stRight').hidden = true;
+  ['stCheck','stClear','stReveal'].forEach(id => $('#' + id).hidden = !montar);
+  renderConf();
   $('#stPrev').disabled = study.pos === 0;
+  if(montar){ card.hidden = true; asmStart(c); }
 }
 function flip(){
-  if(study.pos >= study.order.length) return;
+  if(study.pos >= study.order.length || study.modo === 'montar') return;
   study.flipped = !study.flipped; card.classList.toggle('flipped', study.flipped);
   $('#stFlip').hidden = study.flipped; $('#stLeit').hidden = study.flipped;
   $('#stWrong').hidden = !study.flipped; $('#stRight').hidden = !study.flipped;
@@ -844,7 +1331,14 @@ function showEnd(){
   const c = el('button', 'btn', 'Fechar'); c.onclick = closeStudy; bts.append(c);
   e.append(bts);
 }
-card.onclick = flip;
+card.onclick = e => {
+  const kj = e.target.closest('#stBackFrase .kj');
+  if(kj && study.flipped !== undefined && (card.classList.contains('flipped'))){ cliqueKanji(kj); return; }
+  if(e.target.closest('#stBackFrase, .st-conf')) return;   // no verso, a frase e o bloco de parecidos não viram o cartão
+  const t = e.target.closest('[data-tts]');
+  if(t){ falar(t.dataset.tts, t.closest('button') || t); return; }
+  flip();
+};
 $('#stFlip').onclick = flip;
 $('#stLeit').onclick = () => { $('#stFrontLeit').hidden = !$('#stFrontLeit').hidden; };
 $('#stNext').onclick = () => { study.pos++; showCard(); };
@@ -854,13 +1348,299 @@ $('#stRight').onclick = () => judge(true);
 $('#stShuffle').onclick = () => startStudy(study.cards);
 $('#stClose').onclick = closeStudy;
 function studyKey(e){
-  if(e.key === 'Escape'){ closeStudy(); return; }
+  if(/INPUT|TEXTAREA/.test(e.target.tagName)) return;      // digitando no popup de kanji parecido
+  if(e.key === 'Escape'){ if(!cfPop.hidden){ limparSel(); return; } closeStudy(); return; }
+  // Enter/espaço num botão focado já acionam o próprio botão: não processar duas vezes
+  if((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.hidden && e.target.offsetParent) return;
+  if(study.modo === 'montar' && study.pos < study.order.length){
+    if(e.key === 'Enter'){ e.preventDefault(); if(asm.fim){ study.pos++; showCard(); } else asmCheck(); }
+    else if(e.key === 'Backspace' && !asm.fim && asm.resp.length){ e.preventDefault(); asm.pool.push(asm.resp.pop()); asmLimparMarcas(); asmRender(); }
+    else if(e.key === 'ArrowRight'){ study.pos++; showCard(); }
+    else if(e.key === 'ArrowLeft' && study.pos > 0){ study.pos--; showCard(); }
+    return;
+  }
   if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flip(); }
   else if(e.key === 'ArrowRight'){ study.pos++; showCard(); }
   else if(e.key === 'ArrowLeft' && study.pos > 0){ study.pos--; showCard(); }
   else if(study.flipped && e.key === '1') judge(false);
   else if(study.flipped && e.key === '2') judge(true);
 }
+
+/* ---------- revisão: montar frases ---------- */
+// Alinha a frase com a leitura em hiragana e devolve, para cada caractere,
+// a leitura que ele tem NESTA frase. Usado pelo TTS das peças no modo "Montar frases".
+// (Este arquivo é testado com node e depois embutido no index.html.)
+const FG = (() => {
+  const KJ1 = /[㐀-鿿々〆]/;
+  const PONT = /[。、．，！？!?,.「」『』…\s　（）()]/;
+  const k2h = s => String(s || '').replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  const DAKU = { か:'が', き:'ぎ', く:'ぐ', け:'げ', こ:'ご', さ:'ざ', し:'じ', す:'ず', せ:'ぜ', そ:'ぞ', た:'だ', ち:'ぢ', つ:'づ', て:'で', と:'ど',
+                 は:'ば', ひ:'び', ふ:'ぶ', へ:'べ', ほ:'ぼ' };
+  const HAN = { は:'ぱ', ひ:'ぴ', ふ:'ぷ', へ:'ぺ', ほ:'ぽ' };
+
+  // possíveis leituras de um kanji, com as mudanças de som comuns em compostos
+  function candidatos(k, dic, ant){
+    const e = dic.get(k === '々' ? ant : k);
+    if(!e) return null;
+    const base = new Set();
+    for(const r of e.on || []) base.add(k2h(r));
+    for(const r of e.kun || []) base.add(r.replace(/^-|-$/g, '').split('.')[0]);
+    const out = new Set();
+    for(const r of base){
+      if(!r) continue;
+      const vs = [r];
+      if(DAKU[r[0]]) vs.push(DAKU[r[0]] + r.slice(1));          // rendaku: と→ど, か→が...
+      if(HAN[r[0]]) vs.push(HAN[r[0]] + r.slice(1));            // ふん→ぷん
+
+      for(const v of [...vs]){
+        if(v.length > 1 && /[つくちき]$/.test(v)) vs.push(v.slice(0, -1) + 'っ');   // いち→いっ, じゅう...
+        if(v.length > 2 && /う$/.test(v)) vs.push(v.slice(0, -1), v.slice(0, -1) + 'っ'); // じゅう→じゅ / じゅっ
+        if(/^つ/.test(v)) vs.push('づ' + v.slice(1));
+      }
+      for(const v of [...vs]) if(/^[ぢづ]/.test(v)) vs.push((v[0] === 'ぢ' ? 'じ' : 'ず') + v.slice(1));  // ちゅう→ぢゅう→じゅう
+      vs.forEach(v => out.add(v));
+    }
+    return [...out].sort((a, b) => b.length - a.length);
+  }
+
+  // divide a leitura de um bloco de kanji entre os kanji (programação dinâmica)
+  function dividir(run, leit, dic){
+    const n = run.length;
+    const cand = [...run].map((k, i) => candidatos(k, dic, run[i - 1]));
+    const memo = new Map();
+    function go(i, p){
+      if(i === n) return p === leit.length ? [] : null;
+      const key = i + ':' + p; if(memo.has(key)) return memo.get(key);
+      let res = null;
+      const cs = cand[i];
+      if(cs){
+        for(const c of cs){ if(leit.startsWith(c, p)){ const r = go(i + 1, p + c.length); if(r){ res = [c, ...r]; break; } } }
+      } else {
+        for(let L = 1; L <= 4 && p + L <= leit.length && !res; L++){ const r = go(i + 1, p + L); if(r) res = [leit.slice(p, p + L), ...r]; }
+      }
+      memo.set(key, res); return res;
+    }
+    return n === 1 ? [leit] : go(0, 0);
+  }
+
+  // unidades: [{ini, fim, leitura}] cobrindo a frase (pontuação fica com leitura '')
+  function unidades(frase, leitura, dic, furigana){
+    const chars = [...frase];
+    // pontuação vira '|' e serve de ponto de referência entre a frase e a leitura
+    const L = k2h(String(leitura || '')).replace(new RegExp(PONT.source + '+', 'g'), '|').replace(/^\||\|$/g, '');
+    const us = [];
+    // 1) furigana vindo do gerador (por kanji ou por grupo de kanji)
+    if(Array.isArray(furigana) && furigana.length){
+      let pos = 0, ok = true; const fk = [];
+      for(const par of furigana){
+        const t = String(par && par[0] || ''), r = k2h(String(par && par[1] || ''));
+        while(pos < chars.length && !KJ1.test(chars[pos])) pos++;
+        if(!t || !r || chars.slice(pos, pos + [...t].length).join('') !== t){ ok = false; break; }
+        fk.push({ ini: pos, fim: pos + [...t].length, leitura: r }); pos += [...t].length;
+      }
+      while(pos < chars.length && !KJ1.test(chars[pos])) pos++;
+      if(ok && pos >= chars.length){
+        let j = 0;
+        for(let i = 0; i < chars.length; i++){
+          if(j < fk.length && fk[j].ini === i){ us.push(fk[j]); i = fk[j].fim - 1; j++; }
+          else us.push({ ini: i, fim: i + 1, leitura: PONT.test(chars[i]) ? '' : k2h(chars[i]) });
+        }
+        return us;
+      }
+    }
+    // 2) alinhamento automático: os kana da frase precisam bater com a leitura; cada bloco de kanji
+    //    é dividido kanji a kanji pelo dicionário (custo 0) ou, se não der, fica como palavra inteira (custo 1).
+    const runs = []; let cur = null;
+    chars.forEach((ch, i) => {
+      if(PONT.test(ch)){ cur = null; runs.push({ tipo: 'p', ini: i, fim: i + 1, txt: ch }); return; }
+      const t = KJ1.test(ch) ? 'k' : 'a';
+      if(cur && cur.tipo === t){ cur.fim = i + 1; cur.txt += ch; }
+      else { cur = { tipo: t, ini: i, fim: i + 1, txt: ch }; runs.push(cur); }
+    });
+    const rs = runs;
+    const memo = new Map();
+    function divisoes(run, p){
+      // todas as formas de dividir o bloco de kanji a partir da posição p: [{fim, partes}]
+      const n = run.length, cand = [...run].map((k, i) => candidatos(k, dic, run[i - 1])), out = [];
+      (function go(i, q, partes){
+        if(out.length > 40) return;
+        if(i === n){ out.push({ fim: q, partes }); return; }
+        if(cand[i]) for(const c of cand[i]){ if(L.startsWith(c, q)) go(i + 1, q + c.length, [...partes, c]); }
+        else for(let k = 1; k <= 3 && q + k <= L.length && !L.slice(q, q + k).includes('|'); k++) go(i + 1, q + k, [...partes, L.slice(q, q + k)]);
+      })(0, p, []);
+      return out;
+    }
+    function f(r, p){
+      if(r === rs.length) return /^\|*$/.test(L.slice(p)) ? { custo: 0, atrib: [] } : null;
+      const key = r + ':' + p; if(memo.has(key)) return memo.get(key);
+      const run = rs[r]; let best = null;
+      const tenta = (custo, fim, atrib) => {
+        const rest = f(r + 1, fim);
+        if(rest && (!best || custo + rest.custo < best.custo)) best = { custo: custo + rest.custo, atrib: [atrib, ...rest.atrib] };
+      };
+      if(run.tipo === 'p'){
+        tenta(0, L[p] === '|' ? p + 1 : p, null);              // a pontuação pode ou não estar na leitura
+      } else {
+        if(L[p] === '|'){ const r2 = f(r, p + 1); if(r2) { best = { custo: r2.custo + 0.5, atrib: r2.atrib }; } }  // '|' sobrando na leitura
+        if(run.tipo === 'a'){
+          const t = k2h(run.txt);
+          if(L.startsWith(t, p)) tenta(0, p + t.length, null);
+        } else {
+          for(const d of divisoes(run.txt, p)) tenta(0, d.fim, d.partes);
+          const max = Math.min(L.length - p, 4 * run.txt.length + 2);
+          // palavra inteira: custo 1 (+ desempate: perto de ~1,6 kana por kanji)
+          for(let k = 1; k <= max && !L.slice(p, p + k).includes('|'); k++) tenta(1 + Math.pow(k - 1.6 * [...run.txt].length, 2) * 0.01, p + k, [L.slice(p, p + k)]);
+        }
+      }
+      memo.set(key, best); return best;
+    }
+    const sol = f(0, 0);
+    if(!sol){
+      // não deu para alinhar: cada bloco de kanji fala o próprio texto
+      return runs.map(r => ({ ini: r.ini, fim: r.fim, leitura: r.tipo === 'p' ? '' : (r.tipo === 'a' ? k2h(r.txt) : r.txt) }));
+    }
+    let g = 0;
+    for(const r of runs){
+      const at = sol.atrib[g++];
+      if(r.tipo === 'p'){ us.push({ ini: r.ini, fim: r.fim, leitura: '' }); continue; }
+      if(r.tipo === 'a'){ for(let i = r.ini; i < r.fim; i++) us.push({ ini: i, fim: i + 1, leitura: k2h(chars[i]) }); continue; }
+      if(at.length === [...r.txt].length) at.forEach((d, k) => us.push({ ini: r.ini + k, fim: r.ini + k + 1, leitura: d }));
+      else us.push({ ini: r.ini, fim: r.fim, leitura: at[0] });   // palavra inteira (ex.: 今日 = きょう)
+    }
+    return us;
+  }
+
+  // texto a falar para os caracteres [a, b) da frase; partículas は/へ soam わ/え
+  function falaDe(us, a, b, particulas){
+    let out = '';
+    for(const u of us){
+      if(u.fim <= a || u.ini >= b) continue;
+      let r = u.leitura;
+      if(u.fim - u.ini === 1 && particulas && particulas.has(u.ini)) r = r === 'は' ? 'わ' : r === 'へ' ? 'え' : r;
+      out += r;
+    }
+    return out;
+  }
+  return { unidades, falaDe, dividir, candidatos };
+})();
+
+let somPecas = LS.get('somPecas', true);
+function pintarSom(){ const b = $('#stSom'); b.textContent = somPecas ? '🔊 Som das peças' : '🔇 Som das peças'; b.classList.toggle('on', !somPecas); }
+$('#stSom').onclick = () => { somPecas = !somPecas; LS.set('somPecas', somPecas); pintarSom(); if(!somPecas && TTS.ok) speechSynthesis.cancel(); };
+pintarSom();
+function particulasDe(frase){
+  // posições de は / へ usadas como partícula (lidas わ / え)
+  const set = new Set(); if(!segmenter) return set;
+  const cps = [...frase]; let u16 = 0, cp = 0; const mapa = new Map();
+  cps.forEach((ch, i) => { mapa.set(u16, i); u16 += ch.length; });
+  for(const s of segmenter.segment(frase)) if(s.segment === 'は' || s.segment === 'へ') set.add(mapa.get(s.index));
+  return set;
+}
+function falarPeca(pi){
+  if(!somPecas) return;
+  const c = study.atual, pc = asm.pecas[pi]; if(!c || !pc) return;
+  if(!asm.us){ asm.us = FG.unidades(c.frase, c.leitura, KD.porK, c.furigana); asm.part = particulasDe(c.frase); }
+  falarAgora(FG.falaDe(asm.us, pc.a, pc.b, asm.part));
+}
+
+const PUNCT = /[。、．，！？!?,.「」『』…\s　]/g;
+const PART = new Set('は が を に で と も へ から まで より の や か ね よ な わ ぞ さ けど けれど けれども だけれども し ので のに ば ても でも など だけ しか ばかり ほど くらい ぐらい とか ほうが ずつ こそ さえ'.split(' '));
+// terminações que sempre continuam o verbo/adjetivo, mesmo depois de し / か / が
+const AUX = new Set('ます まし ませ ません ました ま ない なかっ なく なけれ た だ て で てい ている ています てる まっ まった まう ちゃ ちゃっ ちゃう れる られる せる させる ろう よう たい たく'.split(' '));
+const HIRA = /^[ぁ-ゟー]+$/, NUM = /^[0-9０-９一二三四五六七八九十百千万]+$/;
+let segmenter = null;
+try{ segmenter = new Intl.Segmenter('ja', { granularity: 'word' }); }catch{}
+function segmentar(frase){
+  // Divide em blocos naturais: palavra + partícula, verbo + terminação (ex.: 友達と / ラーメンを / 食べました).
+  const limpa = frase.replace(PUNCT, '');
+  const toks = segmenter ? [...segmenter.segment(limpa)].map(s => s.segment).filter(t => t.trim()) : [...limpa];
+  const blocos = []; let cur = null;
+  for(const t of toks){
+    const isP = PART.has(t), isH = HIRA.test(t);
+    let novo;
+    if(!cur) novo = true;
+    else if(isP || AUX.has(t)) novo = false;           // partícula / terminação gruda no bloco anterior
+    else if(isH) novo = cur.endP;                      // kana depois de partícula = palavra nova; senão é terminação
+    else novo = !(/^[おご]$/.test(cur.txt) || (NUM.test(cur.txt) && !cur.endP)); // お水, 二台
+    if(novo){ cur = { txt: t, endP: isP }; blocos.push(cur); }
+    else { cur.txt += t; cur.endP = isP; }
+  }
+  const r = blocos.map(b => b.txt);
+  return r.length >= 2 ? r : toks;
+}
+function pecasDe(c){
+  const limpa = c.frase.replace(PUNCT, '');
+  if(Array.isArray(c.pecas)){
+    const p = c.pecas.map(x => String(x).replace(PUNCT, '')).filter(Boolean);
+    if(p.length >= 2 && p.join('') === limpa) return p;
+  }
+  return segmentar(c.frase);
+}
+const asm = { certo: [], pecas: [], pool: [], resp: [], fim: false, errou: false };
+function asmStart(c){
+  const dificil = study.dif === 'dificil';
+  asm.certo = dificil ? [...c.frase.replace(PUNCT, '')] : pecasDe(c);
+  $('#asm').classList.toggle('dificil', dificil);
+  $('#asmQt').textContent = dificil ? 'Monte a frase em japonês, caractere por caractere' : 'Monte a frase em japonês';
+  asm.pecas = asm.certo.map((t, i) => ({ t, i }));
+  // posição de cada peça na frase original (para saber o som dela NESTA frase)
+  const P1 = new RegExp(PUNCT.source);
+  const pos = [...c.frase].map((ch, i) => P1.test(ch) ? -1 : i).filter(i => i >= 0);
+  let acc = 0;
+  for(const pc of asm.pecas){ const n = [...pc.t].length; pc.a = pos[acc]; pc.b = pos[acc + n - 1] + 1; acc += n; }
+  asm.us = null;
+  let pool = asm.pecas.map((_, i) => i);
+  for(let k = 0; k < 10; k++){ shuffle(pool); if(pool.map(i => asm.pecas[i].t).join('|') !== asm.certo.join('|') || pool.length < 2) break; }
+  asm.pool = pool; asm.resp = []; asm.fim = false; asm.errou = false;
+  $('#asmQ').textContent = c.traducao || '(sem tradução)';
+  $('#asmMsg').textContent = ''; $('#asmMsg').className = 'asm-msg';
+  asmRender();
+}
+function asmRender(){
+  const ans = $('#asmAns'), pool = $('#asmPool');
+  ans.textContent = ''; pool.textContent = '';
+  if(!asm.resp.length) ans.append(el('span', 'asm-ph', 'toque nas peças abaixo na ordem certa'));
+  asm.resp.forEach((pi, pos) => {
+    const b = el('button', 'pc' + (study.dif === 'dificil' ? ' ch' : ''), asm.pecas[pi].t); b.type = 'button';
+    if(asm.fim) b.classList.add('ok'); else if(b.dataset) b.dataset.pos = pos;
+    b.onclick = () => { if(asm.fim){ falarPeca(pi); return; } asm.resp.splice(pos, 1); asm.pool.push(pi); asmLimparMarcas(); asmRender(); };
+    ans.append(b);
+  });
+  asm.pool.forEach((pi, k) => {
+    const b = el('button', 'pc' + (study.dif === 'dificil' ? ' ch' : ''), asm.pecas[pi].t); b.type = 'button';
+    b.onclick = () => { if(asm.fim) return; asm.pool.splice(k, 1); asm.resp.push(pi); falarPeca(pi); asmLimparMarcas(); asmRender(); };
+    pool.append(b);
+  });
+  pool.hidden = asm.fim || !asm.pool.length;
+  $('#stCheck').disabled = asm.pool.length > 0 || asm.fim;
+  $('#stClear').disabled = !asm.resp.length || asm.fim;
+}
+function asmLimparMarcas(){ $('#asmMsg').textContent = ''; $('#asmMsg').className = 'asm-msg'; }
+function asmCheck(){
+  if(asm.fim || asm.pool.length) return;
+  const resp = asm.resp.map(pi => asm.pecas[pi].t);
+  if(resp.join('') === asm.certo.join('')){ asmFinish(!asm.errou, true); return; }
+  asm.errou = true;
+  asmRender();
+  [...$('#asmAns').children].forEach((b, pos) => { if(resp[pos] !== asm.certo[pos]) b.classList.add('bad'); });
+  const m = $('#asmMsg'); m.className = 'asm-msg err';
+  m.textContent = 'Ainda não. As peças em vermelho estão no lugar errado: toque nelas para devolver e tente de novo.';
+}
+function asmFinish(acertou, montou){
+  asm.fim = true;
+  if(!montou){ asm.resp = asm.certo.map((_, i) => i); asm.pool = []; }
+  study.res[study.order[study.pos]] = acertou;
+  asmRender();
+  const m = $('#asmMsg');
+  m.className = 'asm-msg ' + (acertou ? 'ok' : 'err');
+  m.textContent = acertou ? '✓ Correto de primeira!' : (montou ? '✓ Montou certo (conta como erro por ter errado antes).' : 'Esta é a ordem certa.');
+  card.hidden = false; card.classList.add('flipped');
+  ['stCheck', 'stClear', 'stReveal'].forEach(id => $('#' + id).hidden = true);
+  $('#stNext').classList.add('primary');
+}
+$('#stCheck').onclick = asmCheck;
+$('#stClear').onclick = () => { if(asm.fim) return; asm.pool.push(...asm.resp); asm.resp = []; asmLimparMarcas(); asmRender(); };
+$('#stReveal').onclick = () => { if(!asm.fim) asmFinish(false, false); };
 
 /* ---------- ordenar / mover (menu do botão direito) ---------- */
 const ctx = $('#ctx'), toastEl = $('#toast');
@@ -968,6 +1748,7 @@ window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer
 
 /* ---------- iniciar ---------- */
 renderHead(); applyColumns(); applyHide(); applyColors();
+carregarConfs();
 pull(true).then(() => { const y = LS.get('scroll', 0); if(y) requestAnimationFrame(() => window.scrollTo(0, y)); });
 </script>
 </body>

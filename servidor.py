@@ -12,6 +12,8 @@ import socket
 import sys
 import threading
 import time
+import queue
+import re
 import urllib.parse
 
 import gerador
@@ -23,6 +25,7 @@ DATA = os.path.join(BASE, "dados.json")
 EXEMPLO = os.path.join(BASE, "dados-exemplo.json")
 BACKUPS = os.path.join(BASE, "backups")
 FRASES = os.path.join(BASE, "frases.json")
+CONFUSOES = os.path.join(BASE, "confusoes.json")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORTA", "8765"))
 LOCK = threading.Lock()
 
@@ -77,6 +80,52 @@ def salvar_frases(d):
     os.replace(tmp, FRASES)
 
 
+# ---------------------------------------------------------------- kanji parecidos
+CJK = re.compile(r"[\u3400-\u9fff々]")
+FILA = queue.Queue()
+
+
+def ler_confusoes():
+    try:
+        with open(CONFUSOES, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, list) else []
+    except Exception:
+        return []
+
+
+def salvar_confusoes(lista):
+    tmp = CONFUSOES + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(lista, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, CONFUSOES)
+
+
+def _marcar(cid, **campos):
+    with LOCK:
+        lista = ler_confusoes()
+        for c in lista:
+            if c["id"] == cid:
+                c.update(campos)
+        salvar_confusoes(lista)
+
+
+def trabalhador_explicacoes():
+    """Gera as explicações das confusões uma de cada vez (um agy por vez)."""
+    while True:
+        cid = FILA.get()
+        with LOCK:
+            c = next((x for x in ler_confusoes() if x["id"] == cid), None)
+        if not c:
+            continue
+        _marcar(cid, status="gerando", erro="")
+        try:
+            exp, nome = gerador.explicar_confusao(c["a"], c["b"])
+            _marcar(cid, status="ok", explicacao=exp, gerador=nome)
+        except Exception as e:
+            _marcar(cid, status="erro", erro=str(e)[:500])
+
+
 def chave(ids):
     return ",".join(sorted(set(ids)))
 
@@ -124,6 +173,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(200, d)
         if p == "/api/gerador":
             return self._json(200, gerador.status())
+        if p == "/api/confusoes":
+            with LOCK:
+                return self._json(200, ler_confusoes())
         if p == "/api/frases":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             ids = [i for i in q.get("ids", [""])[0].split(",") if i]
@@ -145,7 +197,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not itens:
             return self._json(400, {"erro": "nenhum item selecionado encontrado"})
         try:
-            cards, nome = gerador.gerar(itens, qtd)
+            with LOCK:
+                confs = [{"a": c["a"], "b": c["b"]} for c in ler_confusoes()][-80:]
+            cards, nome = gerador.gerar(itens, qtd, confs)
         except Exception as e:
             return self._json(502, {"erro": str(e)})
         registro = {"cards": cards, "gerador": nome,
@@ -173,7 +227,52 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             write_data({"rev": rev, "columns": body.get("columns"), "items": body["items"]})
         self._json(200, {"rev": rev})
 
-    do_POST = do_PUT
+    def _body(self):
+        n = int(self.headers.get("Content-Length", 0) or 0)
+        return json.loads(self.rfile.read(n).decode("utf-8") or "{}") if n else {}
+
+    def do_POST(self):
+        p = self.path.split("?")[0]
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if p == "/api/confusoes":
+            try:
+                body = self._body()
+                a, b = str(body.get("a", "")).strip(), str(body.get("b", "")).strip()
+            except Exception:
+                return self._json(400, {"erro": "pedido inválido"})
+            if not a or not b or a == b or not CJK.search(a) or not CJK.search(b) or len(a) > 12 or len(b) > 12:
+                return self._json(400, {"erro": "escolha kanji diferentes"})
+            with LOCK:
+                lista = ler_confusoes()
+                existe = next((c for c in lista if {c["a"], c["b"]} == {a, b}), None)
+                if not existe:
+                    cid = datetime.now().strftime("%Y%m%d%H%M%S%f")
+                    lista.append({"id": cid, "a": a, "b": b, "criado": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                                  "status": "pendente", "explicacao": None, "erro": ""})
+                    salvar_confusoes(lista)
+                    FILA.put(cid)
+                return self._json(200, lista)
+        if p == "/api/confusoes/explicar":
+            cid = q.get("id", [""])[0]
+            with LOCK:
+                lista = ler_confusoes()
+                for c in lista:
+                    if c["id"] == cid:
+                        c["status"] = "pendente"
+                        FILA.put(cid)
+                salvar_confusoes(lista)
+                return self._json(200, lista)
+        return self.do_PUT()
+
+    def do_DELETE(self):
+        p = self.path.split("?")[0]
+        if p != "/api/confusoes":
+            return self._json(404, {"erro": "não encontrado"})
+        cid = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("id", [""])[0]
+        with LOCK:
+            lista = [c for c in ler_confusoes() if c["id"] != cid]
+            salvar_confusoes(lista)
+            return self._json(200, lista)
 
 
 def ips_locais():
@@ -205,6 +304,11 @@ def main():
         print("Tente outra porta:  python servidor.py 8766")
         sys.exit(1)
     srv.daemon_threads = True
+    threading.Thread(target=trabalhador_explicacoes, daemon=True).start()
+    with LOCK:  # explicações que ficaram pela metade na última vez
+        pend = [c["id"] for c in ler_confusoes() if c.get("status") in ("pendente", "gerando")]
+    for cid in pend:
+        FILA.put(cid)
     print("=" * 52)
     print("  Nihongo MEMO rodando!")
     print(f"  Neste computador:  http://localhost:{PORT}")

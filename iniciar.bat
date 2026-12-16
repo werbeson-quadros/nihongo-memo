@@ -14,6 +14,12 @@ echo Baixando as 20 fontes japonesas - so acontece na primeira vez...
 echo.
 
 :rodar
+if exist "web\dados\kanji.json" goto servidor
+echo Baixando o dicionario de kanji - so acontece na primeira vez...
+%PY% baixar_kanji.py
+echo.
+
+:servidor
 %PY% servidor.py
 pause
 exit /b

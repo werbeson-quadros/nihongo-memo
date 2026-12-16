@@ -74,7 +74,7 @@ def status():
 
 # ---------------------------------------------------------------- prompt
 
-def montar_prompt(itens, quantidade):
+def montar_prompt(itens, quantidade, confusoes=None):
     dados = [{k: it.get(k, "") for k in
               ("id", "topico", "leitura", "significado", "estrutura", "uso", "categoria", "jlpt")}
              for it in itens]
@@ -93,17 +93,41 @@ def montar_prompt(itens, quantidade):
         "4. Se o item for um ponto gramatical (ex.: 〜てしまう), use-o seguindo a estrutura informada.\n"
         "5. O restante da frase deve usar vocabulário e gramática de nível igual ou mais fácil que o JLPT "
         "dos itens (se não houver nível, prefira N5/N4). Frases curtas: até ~20 caracteres quando possível.\n"
-        "6. Use kanji normalmente, como um japonês escreveria.\n\n"
+        "6. Use kanji normalmente, como um japonês escreveria.\n"
+        "7. Em \"furigana\", liste cada kanji da frase, na ordem em que aparecem, com a leitura que ele tem NESTA frase "
+        "(só a parte do kanji, sem okurigana), atento às mudanças de som: 三十分 → [[\"三\",\"さん\"],[\"十\",\"じゅっ\"],[\"分\",\"ぷん\"]], "
+        "友達 → [[\"友\",\"とも\"],[\"達\",\"だち\"]], 食べました → [[\"食\",\"た\"]]. Quando a leitura não se divide por kanji "
+        "(今日 = きょう, 明日 = あした), use o grupo inteiro: [\"今日\",\"きょう\"].\n\n"
+        + _secao_confusoes(confusoes) +
         "RESPOSTA: responda SOMENTE com um JSON válido, sem markdown, sem comentários e sem usar "
         "ferramentas ou arquivos, exatamente neste formato:\n"
         '{"cards":[{"frase":"frase em japonês",'
         '"leitura":"a frase inteira em hiragana",'
+        '"pecas":["a frase dividida em blocos naturais, na ordem certa, sem pontuação: cada substantivo com sua partícula, cada verbo/adjetivo com sua conjugação (ex.: [\"昨日\",\"友達と\",\"ラーメンを\",\"食べました\"]); juntando os blocos deve dar exatamente a frase sem pontuação"],'
+        '"furigana":[["kanji (ou grupo de kanji)","leitura em hiragana que ele tem NESTA frase"]],'
         '"romaji":"a frase em romaji",'
         '"traducao":"tradução natural em português do Brasil",'
         '"itens":[{"id":"id do item usado",'
         '"na_frase":"como o item aparece escrito na frase (ex.: 食べた)",'
-        '"funcao":"explicação curta em português da função desse item NESTA frase e da forma/conjugação usada"}]}]}'
+        '"funcao":"explicação curta em português da função desse item NESTA frase e da forma/conjugação usada"}]'
+        + (',"confusoes":[{"na_frase":"kanji/palavra da lista de confusões que aparece na frase",'
+           '"similar":"o kanji/palavra parecido com que o aluno confunde",'
+           '"leitura_similar":"leitura do parecido em hiragana",'
+           '"significado_similar":"significado do parecido em português",'
+           '"diferenca":"1 ou 2 frases curtas em português mostrando a diferença entre os dois, de preferência ligada a esta frase"}]'
+           if confusoes else '') +
+        '}]}'
     )
+
+
+def _secao_confusoes(confusoes):
+    if not confusoes:
+        return ""
+    pares = "; ".join(f"{c['a']} ↔ {c['b']}" for c in confusoes)
+    return ("KANJI QUE O ALUNO CONFUNDE: " + pares + "\n"
+            "8. Sempre que uma frase contiver um desses kanji/palavras (de qualquer lado do par), preencha o campo "
+            "\"confusoes\" do card com uma entrada para cada parecido, explicando a diferença. Se a frase não "
+            "contiver nenhum, deixe \"confusoes\": []. Não force o uso desses kanji.\n\n")
 
 
 # ---------------------------------------------------------------- execucao
@@ -252,7 +276,25 @@ def validar(dados, itens):
             usados.append({"id": it["id"], "topico": it.get("topico", ""),
                            "na_frase": str(u.get("na_frase", "")).strip(),
                            "funcao": str(u.get("funcao", "")).strip()})
+        sem_pont = re.sub(r"[。、．，！？!?,.「」『』…\s　]", "", frase)
+        pecas = [re.sub(r"[。、．，！？!?,.「」『』…\s　]", "", str(x)) for x in (c.get("pecas") or []) if isinstance(x, str)]
+        pecas = [x for x in pecas if x]
+        if len(pecas) < 2 or "".join(pecas) != sem_pont:
+            pecas = []  # a página divide sozinha
+        confs = []
+        for x in c.get("confusoes") or []:
+            if not isinstance(x, dict):
+                continue
+            nf, sim = str(x.get("na_frase", "")).strip(), str(x.get("similar", "")).strip()
+            if nf and sim and nf in frase and nf != sim:
+                confs.append({"na_frase": nf, "similar": sim,
+                              "leitura_similar": str(x.get("leitura_similar", "")).strip(),
+                              "significado_similar": str(x.get("significado_similar", "")).strip(),
+                              "diferenca": str(x.get("diferenca", "")).strip()})
         saida.append({"frase": frase,
+                      "pecas": pecas,
+                      "furigana": _furigana_ok(frase, c.get("furigana")),
+                      "confusoes": confs,
                       "leitura": str(c.get("leitura", "")).strip(),
                       "romaji": str(c.get("romaji", "")).strip(),
                       "traducao": str(c.get("traducao", "")).strip(),
@@ -262,22 +304,82 @@ def validar(dados, itens):
     return saida
 
 
-def gerar(itens, quantidade):
-    """Devolve (cards, nome_do_gerador). Lanca RuntimeError com o motivo de cada falha."""
+def consultar(prompt, rotulo, validador):
+    """Manda o prompt para o primeiro gerador que funcionar (agy, depois gemini).
+    Devolve (resultado_validado, nome_do_gerador)."""
     cfg = config()
-    prompt = montar_prompt(itens, quantidade)
     falhas = []
     for metodo in cfg["ordem"]:
         f = METODOS.get(metodo)
         if not f:
             continue
         try:
-            print(f"[frases] tentando {NOMES[metodo]}...", flush=True)
-            texto = f(cfg, prompt)
-            cards = validar(extrair_json(texto), itens)
-            print(f"[frases] ok: {len(cards)} cards via {NOMES[metodo]}", flush=True)
-            return cards, NOMES[metodo]
+            print(f"[{rotulo}] tentando {NOMES[metodo]}...", flush=True)
+            res = validador(extrair_json(f(cfg, prompt)))
+            print(f"[{rotulo}] ok via {NOMES[metodo]}", flush=True)
+            return res, NOMES[metodo]
         except Exception as e:
-            print(f"[frases] {NOMES[metodo]} falhou: {e}", flush=True)
+            print(f"[{rotulo}] {NOMES[metodo]} falhou: {e}", flush=True)
             falhas.append(f"{NOMES[metodo]}: {e}")
     raise RuntimeError(" | ".join(falhas) or "nenhum gerador configurado")
+
+
+_KJ = re.compile(r"[\u3400-\u9fff々〆]")
+
+
+def _furigana_ok(frase, fg):
+    """Confere se o furigana cobre todos os kanji da frase, na ordem. Se não, a página calcula sozinha."""
+    if not isinstance(fg, list) or not fg:
+        return []
+    chars, pos, out = list(frase), 0, []
+    for par in fg:
+        if not isinstance(par, (list, tuple)) or len(par) < 2:
+            return []
+        t, r = str(par[0]).strip(), str(par[1]).strip()
+        while pos < len(chars) and not _KJ.match(chars[pos]):
+            pos += 1
+        if not t or not r or "".join(chars[pos:pos + len(t)]) != t or not all(_KJ.match(x) for x in t):
+            return []
+        out.append([t, r])
+        pos += len(t)
+    while pos < len(chars) and not _KJ.match(chars[pos]):
+        pos += 1
+    return out if pos >= len(chars) else []
+
+
+def gerar(itens, quantidade, confusoes=None):
+    """Devolve (cards, nome_do_gerador). Lanca RuntimeError com o motivo de cada falha."""
+    prompt = montar_prompt(itens, quantidade, confusoes)
+    return consultar(prompt, "frases", lambda d: validar(d, itens))
+
+
+# ---------------------------------------------------------------- kanji parecidos
+
+def explicar_confusao(a, b):
+    """Pede ao Antigravity a diferença entre dois kanji/palavras que o aluno confunde."""
+    prompt = (
+        "Você é um professor nativo de japonês. Um estudante brasileiro confunde "
+        f"「{a}」 com 「{b}」.\n"
+        "Explique de forma curta e prática como diferenciar os dois (forma/radical, significado, leitura e uso).\n\n"
+        "Responda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, neste formato:\n"
+        '{"a":{"texto":"' + a + '","leitura":"leituras principais em hiragana (on e kun, separadas por ・)",'
+        '"significado":"significado em português"},'
+        '"b":{"texto":"' + b + '","leitura":"leituras principais em hiragana","significado":"significado em português"},'
+        '"diferenca":"2 ou 3 frases curtas em português mostrando como diferenciar",'
+        '"dica":"uma dica curta para memorizar a diferença (ex.: pelo radical)",'
+        '"exemplos":[{"frase":"frase curta e comum com ' + a + '","traducao":"tradução"},'
+        '{"frase":"frase curta e comum com ' + b + '","traducao":"tradução"}]}'
+    )
+
+    def validador(d):
+        if not isinstance(d, dict) or not str(d.get("diferenca", "")).strip():
+            raise ValueError("resposta sem 'diferenca'")
+        lado = lambda x, t: {"texto": t, "leitura": str((x or {}).get("leitura", "")).strip(),
+                             "significado": str((x or {}).get("significado", "")).strip()}
+        ex = [{"frase": str(e.get("frase", "")).strip(), "traducao": str(e.get("traducao", "")).strip()}
+              for e in (d.get("exemplos") or []) if isinstance(e, dict) and e.get("frase")]
+        return {"a": lado(d.get("a"), a), "b": lado(d.get("b"), b),
+                "diferenca": str(d["diferenca"]).strip(), "dica": str(d.get("dica", "")).strip(),
+                "exemplos": ex[:4]}
+
+    return consultar(prompt, "parecidos", validador)

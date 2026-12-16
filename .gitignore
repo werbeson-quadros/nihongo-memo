@@ -8,3 +8,6 @@ config.json
 frases.json
 frases.json.tmp
 .gerador/
+web/dados/
+confusoes.json
+confusoes.json.tmp

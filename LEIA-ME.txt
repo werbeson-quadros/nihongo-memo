@@ -23,6 +23,18 @@ REVISAO COM FLASHCARDS (frases geradas pelo Antigravity)
 - Frases geradas ficam salvas em frases.json; da para revisar de novo sem gerar.
 
 Teclas na revisao: espaco = virar, 1 = errei, 2 = acertei, setas = navegar, Esc = sair.
+Modo "Montar frases" (escolha no popup de revisao): toque nas pecas na ordem certa.
+  Enter = verificar / proxima, Backspace = devolver a ultima peca. So conta acerto se acertar de primeira.
+
+KANJI PARECIDOS
+---------------
+- No verso de qualquer cartao, toque nos kanji da frase (ou selecione arrastando).
+  Aparece um campo: digite a leitura do kanji que voce confunde em romaji (motsu),
+  hiragana (もつ) ou o proprio kanji, e escolha na lista. Pode marcar varios.
+- O Antigravity explica a diferenca (uma vez por par) e ela aparece em todo cartao
+  que tiver qualquer um dos dois kanji. Ao gerar frases novas, ele explica no contexto.
+- O dicionario de kanji do autocomplete e baixado na primeira vez pelo iniciar.bat
+  (para baixar de novo: py baixar_kanji.py). Os pares ficam em confusoes.json.
 
 Seus itens ficam em dados.json (copia diaria automatica em backups\).
 Porta diferente:  py servidor.py 8766
