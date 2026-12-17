@@ -26,6 +26,9 @@ EXEMPLO = os.path.join(BASE, "dados-exemplo.json")
 BACKUPS = os.path.join(BASE, "backups")
 FRASES = os.path.join(BASE, "frases.json")
 CONFUSOES = os.path.join(BASE, "confusoes.json")
+DESCONHECIDAS = os.path.join(BASE, "desconhecidas.json")
+PREFS = os.path.join(BASE, "preferencias.json")
+VERDES = {"#43a047", "#7cb342"}   # cor verde = tópico que o aluno já domina
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORTA", "8765"))
 LOCK = threading.Lock()
 
@@ -110,6 +113,108 @@ def _marcar(cid, **campos):
         salvar_confusoes(lista)
 
 
+def ler_json(caminho, padrao):
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return padrao
+
+
+def salvar_json(caminho, dados):
+    tmp = caminho + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(dados, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, caminho)
+
+
+def preferido():
+    g = ler_json(PREFS, {}).get("gerador", "agy")
+    return g if g in ("agy", "claude", "gemini") else "agy"
+
+
+# ---------------------------------------------------------------- palavras desconhecidas (lista oculta)
+def ler_desc():
+    d = ler_json(DESCONHECIDAS, {})
+    d.setdefault("lista", [])
+    d.setdefault("novos", [])
+    d.setdefault("job", {"status": "parado"})
+    return d
+
+
+def resumo_desc(d):
+    return {"pendentes": len(d["lista"]), "novos": len(d["novos"]), "job": d["job"]}
+
+
+def _hira(s):
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in str(s or ""))
+
+
+def _norm_topico(t):
+    t = re.sub(r"\s*[(（].*?[)）]\s*", "", str(t or ""))
+    return re.sub(r"[\s　]", "", t).lstrip("〜～~").rstrip("。")
+
+
+def _so_kana(t):
+    return bool(re.fullmatch(r"[\u3040-\u30ffー〜～・]+", t))
+
+
+def mesmo_topico(a, b):
+    """Duplicado = mesmo tópico (sem 〜/espaços/descrições) com a mesma leitura. Igual à regra da página."""
+    ta, tb = _norm_topico(a.get("topico")), _norm_topico(b.get("topico"))
+    sem = lambda t: t[:-2] if len(t) > 2 and t.endswith("する") and re.search(r"[\u3400-\u9fff]", t[:-2]) else t  # 案内する = 案内
+    if not ta or not tb or (ta != tb and sem(ta) != sem(tb)):
+        return False
+    if _so_kana(ta):
+        return True
+    leit = lambda x: (lambda h: h if re.fullmatch(r"[\u3040-\u30ffー・]+", h) else "")(_hira(_norm_topico(x.get("leitura"))))
+    la, lb = leit(a), leit(b)
+    lsem = lambda l: l[:-2] if len(l) > 2 and l.endswith("する") else l
+    return not la or not lb or lsem(la) == lsem(lb)
+
+
+def trabalhador_cadastro():
+    """Manda a lista oculta para o Claude cadastrar no padrão do sistema."""
+    with LOCK:
+        d = ler_desc()
+        lote = d["lista"][:40]
+        dados = read_data()
+    ids_lote = {p["id"] for p in lote}
+    # exemplos reais do caderno, para o Claude copiar o padrão de preenchimento
+    itens = dados.get("items", [])
+    exemplos = []
+    for cat in ("verbo (godan)", "substantivo", "adjetivo na", "gramática", "advérbio"):
+        it = next((i for i in itens if i.get("categoria") == cat and i.get("uso") and i.get("estrutura")), None)
+        if it:
+            exemplos.append({k: it.get(k, "") for k in ("topico", "leitura", "significado", "estrutura", "uso", "categoria", "jlpt", "sons")})
+    try:
+        novos, nome = gerador.cadastrar_palavras(lote, exemplos, "claude")
+    except Exception as e:
+        with LOCK:
+            d = ler_desc()
+            d["job"] = {"status": "erro", "msg": str(e)[:600], "fim": datetime.now().strftime("%H:%M")}
+            salvar_json(DESCONHECIDAS, d)
+        return
+    with LOCK:
+        d = ler_desc()
+        existentes = list(read_data().get("items", [])) + list(d["novos"])
+        aceitos, repetidos = [], []
+        for n, it in enumerate(novos):
+            if not _norm_topico(it["topico"]) or any(mesmo_topico(it, e) for e in existentes):
+                repetidos.append(it["topico"])
+                continue
+            existentes.append(it)
+            it["id"] = "n" + datetime.now().strftime("%y%m%d%H%M%S") + f"{n:02d}"
+            it["cor"] = ""
+            it.pop("origem", None)
+            aceitos.append(it)
+        d["novos"].extend(aceitos)
+        d["lista"] = [p for p in d["lista"] if p["id"] not in ids_lote]
+        d["job"] = {"status": "ok", "gerador": nome, "adicionados": [i["topico"] for i in aceitos],
+                    "repetidos": repetidos, "fim": datetime.now().strftime("%H:%M")}
+        salvar_json(DESCONHECIDAS, d)
+
+
 def trabalhador_explicacoes():
     """Gera as explicações das confusões uma de cada vez (um agy por vez)."""
     while True:
@@ -120,7 +225,7 @@ def trabalhador_explicacoes():
             continue
         _marcar(cid, status="gerando", erro="")
         try:
-            exp, nome = gerador.explicar_confusao(c["a"], c["b"])
+            exp, nome = gerador.explicar_confusao(c["a"], c["b"], preferido())
             _marcar(cid, status="ok", explicacao=exp, gerador=nome)
         except Exception as e:
             _marcar(cid, status="erro", erro=str(e)[:500])
@@ -172,15 +277,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 d = read_data()
             return self._json(200, d)
         if p == "/api/gerador":
-            return self._json(200, gerador.status())
+            st = gerador.status()
+            st["preferido"] = preferido()
+            return self._json(200, st)
+        if p == "/api/desconhecidas":
+            with LOCK:
+                return self._json(200, resumo_desc(ler_desc()))
         if p == "/api/confusoes":
             with LOCK:
                 return self._json(200, ler_confusoes())
         if p == "/api/frases":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             ids = [i for i in q.get("ids", [""])[0].split(",") if i]
+            sufixo = "|quiz" if q.get("tipo", [""])[0] == "quiz" else ""
             with LOCK:
-                c = ler_frases().get(chave(ids))
+                c = ler_frases().get(chave(ids) + sufixo)
             return self._json(200, c) if c else self._json(404, {"erro": "sem frases salvas"})
         return super().do_GET()
 
@@ -190,23 +301,32 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(n).decode("utf-8"))
             ids = [str(i) for i in body.get("ids", [])]
             qtd = max(1, min(40, int(body.get("quantidade", 10))))
+            pref = body.get("gerador") or preferido()
+            quiz = body.get("tipo") == "quiz"
         except Exception:
             return self._json(400, {"erro": "pedido inválido"})
         with LOCK:
-            itens = [it for it in read_data().get("items", []) if str(it.get("id")) in ids]
+            todos = read_data().get("items", [])
+            itens = [it for it in todos if str(it.get("id")) in ids]
+            verdes = [it for it in todos if str(it.get("cor", "")).lower() in VERDES and str(it.get("id")) not in ids]
         if not itens:
             return self._json(400, {"erro": "nenhum item selecionado encontrado"})
         try:
             with LOCK:
                 confs = [{"a": c["a"], "b": c["b"]} for c in ler_confusoes()][-80:]
-            cards, nome = gerador.gerar(itens, qtd, confs)
+            import random
+            verdes = random.sample(verdes, min(len(verdes), 60))   # varia os tópicos verdes a cada geração
+            if quiz:
+                cards, nome = gerador.gerar_quiz(itens, qtd, verdes, pref)
+            else:
+                cards, nome = gerador.gerar(itens, qtd, confs, verdes, pref)
         except Exception as e:
             return self._json(502, {"erro": str(e)})
         registro = {"cards": cards, "gerador": nome,
                     "criado": datetime.now().strftime("%Y-%m-%d %H:%M"), "ids": sorted(ids)}
         with LOCK:
             todas = ler_frases()
-            todas[chave(ids)] = registro
+            todas[chave(ids) + ("|quiz" if quiz else "")] = registro
             salvar_frases(todas)
         self._json(200, registro)
 
@@ -252,6 +372,54 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     salvar_confusoes(lista)
                     FILA.put(cid)
                 return self._json(200, lista)
+        if p == "/api/preferencias":
+            try:
+                g = str(self._body().get("gerador", ""))
+            except Exception:
+                return self._json(400, {"erro": "pedido inválido"})
+            if g not in ("agy", "claude", "gemini"):
+                return self._json(400, {"erro": "gerador desconhecido"})
+            with LOCK:
+                pr = ler_json(PREFS, {})
+                pr["gerador"] = g
+                salvar_json(PREFS, pr)
+            return self._json(200, {"preferido": g})
+        if p == "/api/desconhecidas":
+            try:
+                b = self._body()
+                texto = str(b.get("texto", "")).strip()
+            except Exception:
+                return self._json(400, {"erro": "pedido inválido"})
+            if not texto or len(texto) > 30:
+                return self._json(400, {"erro": "selecione uma palavra"})
+            with LOCK:
+                d = ler_desc()
+                if not any(x["texto"] == texto for x in d["lista"]):
+                    d["lista"].append({"id": datetime.now().strftime("%Y%m%d%H%M%S%f"), "texto": texto,
+                                       "frase": str(b.get("frase", ""))[:200], "leitura": str(b.get("leitura", ""))[:200],
+                                       "traducao": str(b.get("traducao", ""))[:300],
+                                       "criado": datetime.now().strftime("%Y-%m-%d %H:%M")})
+                    salvar_json(DESCONHECIDAS, d)
+                return self._json(200, resumo_desc(d))
+        if p == "/api/desconhecidas/cadastrar":
+            with LOCK:
+                d = ler_desc()
+                if d["job"].get("status") == "rodando":
+                    return self._json(200, resumo_desc(d))
+                if not d["lista"]:
+                    return self._json(400, {"erro": "a lista está vazia"})
+                d["job"] = {"status": "rodando", "inicio": datetime.now().strftime("%H:%M"), "n": min(40, len(d["lista"]))}
+                salvar_json(DESCONHECIDAS, d)
+            threading.Thread(target=trabalhador_cadastro, daemon=True).start()
+            return self._json(200, resumo_desc(d))
+        if p == "/api/desconhecidas/consumir":
+            with LOCK:
+                d = ler_desc()
+                novos, d["novos"] = d["novos"], []
+                if d["job"].get("status") in ("ok", "erro"):
+                    d["job"]["visto"] = True
+                salvar_json(DESCONHECIDAS, d)
+            return self._json(200, {"itens": novos, "resumo": resumo_desc(d)})
         if p == "/api/confusoes/explicar":
             cid = q.get("id", [""])[0]
             with LOCK:
@@ -305,6 +473,11 @@ def main():
         sys.exit(1)
     srv.daemon_threads = True
     threading.Thread(target=trabalhador_explicacoes, daemon=True).start()
+    with LOCK:  # um cadastro que ficou pela metade quando o servidor fechou
+        d = ler_desc()
+        if d["job"].get("status") == "rodando":
+            d["job"] = {"status": "erro", "msg": "o servidor foi fechado durante o cadastro; tente de novo"}
+            salvar_json(DESCONHECIDAS, d)
     with LOCK:  # explicações que ficaram pela metade na última vez
         pend = [c["id"] for c in ler_confusoes() if c.get("status") in ("pendente", "gerando")]
     for cid in pend:
@@ -315,8 +488,10 @@ def main():
     for ip in ips_locais():
         print(f"  Na rede (celular): http://{ip}:{PORT}")
     st = gerador.status()
-    print("  Gerador de frases:", "Antigravity (agy) encontrado" if st["agy"] else
-          ("Gemini CLI encontrado" if st["gemini"] else "agy NAO encontrado (veja config-exemplo.json)"))
+    print("  Antigravity (agy):", "encontrado" if st["agy"] else "NAO encontrado")
+    print("  Claude (Claude Code):", "encontrado" if st["claude"] else "NAO encontrado")
+    if st["gemini"]:
+        print("  Gemini CLI: encontrado (reserva)")
     print("  Feche esta janela (ou Ctrl+C) para parar.")
     print("=" * 52)
     try:

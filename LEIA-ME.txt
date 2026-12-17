@@ -26,6 +26,27 @@ Teclas na revisao: espaco = virar, 1 = errei, 2 = acertei, setas = navegar, Esc 
 Modo "Montar frases" (escolha no popup de revisao): toque nas pecas na ordem certa.
   Enter = verificar / proxima, Backspace = devolver a ultima peca. So conta acerto se acertar de primeira.
 
+PALAVRAS QUE VOCE NAO CONHECE
+-----------------------------
+- No verso de qualquer revisao, toque nos caracteres (ou selecione um trecho) e clique em
+  "Nao conheco". A palavra vai para uma lista guardada.
+- Na tela principal aparece "Cadastrar palavras novas (N)": o Claude Code instalado neste PC
+  cadastra as palavras na forma de dicionario, com todas as colunas, no topo da lista.
+  Precisa do Claude Code (comando "claude") instalado e com login feito.
+
+TOPICOS VERDES E GERADOR
+------------------------
+- Topicos com a cor verde = voce ja domina. Ao gerar frases, o gerador usa alguns deles para
+  completar as frases quando couber (cada frase sempre tem pelo menos 1 topico selecionado).
+- No popup de revisao escolha "Gerar frases com: Antigravity ou Claude". Se o escolhido
+  falhar, o outro assume.
+
+MULTIPLA ESCOLHA
+----------------
+- No popup de revisao escolha "Multipla escolha": perguntas com 4 opcoes (frase correta,
+  frase incorreta ou preencher o espaco), geradas com os topicos selecionados.
+- Teclas: 1-4 respondem, Enter vai para a proxima.
+
 KANJI PARECIDOS
 ---------------
 - No verso de qualquer cartao, toque nos kanji da frase (ou selecione arrastando).

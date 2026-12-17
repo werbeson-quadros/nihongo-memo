@@ -17,8 +17,9 @@ CONFIG = os.path.join(BASE, "config.json")
 WORKDIR = os.path.join(BASE, ".gerador")  # pasta vazia: o agente nao enxerga seus arquivos
 
 PADRAO = {
-    "ordem": ["agy-stream", "agy-print", "gemini"],
+    "ordem": ["agy-stream", "agy-print", "claude", "gemini"],
     "agy": {"caminho": "agy", "modelo": "", "timeout_segundos": 300},
+    "claude": {"caminho": "claude", "modelo": "", "timeout_segundos": 360},
     "gemini": {"caminho": "gemini", "modelo": "", "timeout_segundos": 240},
 }
 
@@ -54,6 +55,9 @@ def achar(caminho):
         os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Antigravity", "bin"),
         os.path.join(os.environ.get("LOCALAPPDATA", ""), "Antigravity", "bin"),
         os.path.join(os.environ.get("APPDATA", ""), "npm"),
+        os.path.join(home, ".claude", "local"),
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "claude"),
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "AnthropicClaude"),
     ]
     for d in extras:
         for ext in ("", ".exe", ".cmd", ".bat"):
@@ -68,13 +72,14 @@ def status():
     return {
         "agy": achar(cfg["agy"]["caminho"]),
         "gemini": achar(cfg["gemini"]["caminho"]),
+        "claude": achar(cfg["claude"]["caminho"]),
         "ordem": cfg["ordem"],
     }
 
 
 # ---------------------------------------------------------------- prompt
 
-def montar_prompt(itens, quantidade, confusoes=None):
+def montar_prompt(itens, quantidade, confusoes=None, verdes=None):
     dados = [{k: it.get(k, "") for k in
               ("id", "topico", "leitura", "significado", "estrutura", "uso", "categoria", "jlpt")}
              for it in itens]
@@ -83,8 +88,10 @@ def montar_prompt(itens, quantidade, confusoes=None):
         "Você é um professor nativo de japonês preparando flashcards para um estudante brasileiro.\n"
         f"Crie exatamente {quantidade} frases em japonês usando os itens de estudo abaixo.\n\n"
         "ITENS DE ESTUDO (JSON):\n" + json.dumps(dados, ensure_ascii=False) + "\n\n"
+        + _secao_verdes(verdes) +
         "REGRAS:\n"
-        "1. Cada frase usa de 1 a 3 desses itens. Todos os itens devem aparecer em pelo menos uma frase.\n"
+        "1. Cada frase usa de 1 a 3 desses itens. Todos os itens devem aparecer em pelo menos uma frase. "
+        "Toda frase precisa ter pelo menos 1 item de estudo.\n"
         "2. As frases devem fazer sentido e ser naturais: algo que um japonês realmente diria no dia a dia "
         "(conversa, trabalho, loja, casa, escola, mensagens). Nada de frases artificiais de livro.\n"
         "3. O item foi cadastrado na forma de dicionário/base, mas na frase ele pode (e deve, quando natural) "
@@ -93,6 +100,9 @@ def montar_prompt(itens, quantidade, confusoes=None):
         "4. Se o item for um ponto gramatical (ex.: 〜てしまう), use-o seguindo a estrutura informada.\n"
         "5. O restante da frase deve usar vocabulário e gramática de nível igual ou mais fácil que o JLPT "
         "dos itens (se não houver nível, prefira N5/N4). Frases curtas: até ~20 caracteres quando possível.\n"
+        + ("5b. Para completar a frase, prefira usar, quando couber com naturalidade, 1 ou mais TÓPICOS QUE O ALUNO JÁ DOMINA, "
+           "escolhidos de acordo com o contexto da frase, em vez de palavras que ele pode não conhecer. Isso não é obrigatório: "
+           "se nenhum couber bem, não force. Liste em \"dominados\" os ids dos tópicos dominados que você usou.\n" if verdes else "") +
         "6. Use kanji normalmente, como um japonês escreveria.\n"
         "7. Em \"furigana\", liste cada kanji da frase, na ordem em que aparecem, com a leitura que ele tem NESTA frase "
         "(só a parte do kanji, sem okurigana), atento às mudanças de som: 三十分 → [[\"三\",\"さん\"],[\"十\",\"じゅっ\"],[\"分\",\"ぷん\"]], "
@@ -110,6 +120,7 @@ def montar_prompt(itens, quantidade, confusoes=None):
         '"itens":[{"id":"id do item usado",'
         '"na_frase":"como o item aparece escrito na frase (ex.: 食べた)",'
         '"funcao":"explicação curta em português da função desse item NESTA frase e da forma/conjugação usada"}]'
+        + (',"dominados":["id de cada tópico já dominado usado na frase"]' if verdes else '')
         + (',"confusoes":[{"na_frase":"kanji/palavra da lista de confusões que aparece na frase",'
            '"similar":"o kanji/palavra parecido com que o aluno confunde",'
            '"leitura_similar":"leitura do parecido em hiragana",'
@@ -118,6 +129,14 @@ def montar_prompt(itens, quantidade, confusoes=None):
            if confusoes else '') +
         '}]}'
     )
+
+
+def _secao_verdes(verdes):
+    if not verdes:
+        return ""
+    lista = [{"id": v["id"], "topico": v.get("topico", ""), "significado": v.get("significado", "")} for v in verdes]
+    return ("TÓPICOS QUE O ALUNO JÁ DOMINA (use para completar as frases, quando couber):\n"
+            + json.dumps(lista, ensure_ascii=False) + "\n\n")
 
 
 def _secao_confusoes(confusoes):
@@ -228,8 +247,43 @@ def via_gemini(cfg, prompt):
     return out
 
 
-METODOS = {"agy-stream": via_agy_stream, "agy-print": via_agy_print, "gemini": via_gemini}
-NOMES = {"agy-stream": "Antigravity (agy)", "agy-print": "Antigravity (agy -p)", "gemini": "Gemini CLI"}
+def via_claude(cfg, prompt):
+    """Claude Code em modo não interativo (claude -p). O pedido vai pela entrada padrão."""
+    exe = achar(cfg["claude"]["caminho"])
+    if not exe:
+        raise RuntimeError("claude (Claude Code) não encontrado")
+    cmd = [exe, "-p", "Siga as instrucoes recebidas pela entrada padrao. Responda somente com o JSON pedido, sem usar ferramentas.",
+           "--output-format", "json"]
+    if cfg["claude"].get("modelo"):
+        cmd += ["--model", cfg["claude"]["modelo"]]
+    out, err = _rodar(cmd, prompt, cfg["claude"]["timeout_segundos"])
+    try:
+        env = json.loads(out)
+    except ValueError:
+        return out
+    if isinstance(env, list):  # algumas versões devolvem a lista de mensagens
+        env = next((m for m in reversed(env) if isinstance(m, dict) and m.get("type") == "result"), {})
+    if env.get("is_error") or env.get("subtype", "success") not in ("success", ""):
+        raise RuntimeError("claude: " + str(env.get("result") or env.get("subtype") or "erro")[:300])
+    r = env.get("structured_output") or env.get("result")
+    if not r:
+        raise RuntimeError("claude não devolveu texto")
+    return r if isinstance(r, str) else json.dumps(r, ensure_ascii=False)
+
+
+METODOS = {"agy-stream": via_agy_stream, "agy-print": via_agy_print, "claude": via_claude, "gemini": via_gemini}
+NOMES = {"agy-stream": "Antigravity (agy)", "agy-print": "Antigravity (agy -p)", "claude": "Claude (Claude Code)", "gemini": "Gemini CLI"}
+PREFIXOS = {"agy": ("agy-stream", "agy-print"), "claude": ("claude",), "gemini": ("gemini",)}
+
+
+def ordem_com_preferencia(cfg, preferir):
+    """Coloca o gerador preferido na frente; os outros ficam como reserva."""
+    ordem = list(cfg["ordem"])
+    for m in METODOS:
+        if m not in ordem:
+            ordem.append(m)
+    pref = [m for m in ordem if m in PREFIXOS.get(preferir or "", ())]
+    return pref + [m for m in ordem if m not in pref]
 
 
 # ---------------------------------------------------------------- resposta
@@ -253,7 +307,8 @@ def extrair_json(texto):
     raise ValueError("resposta não contém JSON")
 
 
-def validar(dados, itens):
+def validar(dados, itens, verdes=None):
+    verdes_id = {v["id"]: v for v in (verdes or [])}
     por_id = {it["id"]: it for it in itens}
     por_topico = {it.get("topico", ""): it for it in itens}
     cards = dados.get("cards") if isinstance(dados, dict) else dados
@@ -298,18 +353,21 @@ def validar(dados, itens):
                       "leitura": str(c.get("leitura", "")).strip(),
                       "romaji": str(c.get("romaji", "")).strip(),
                       "traducao": str(c.get("traducao", "")).strip(),
-                      "itens": usados})
+                      "itens": usados,
+                      "dominados": [{"id": i, "topico": verdes_id[i].get("topico", "")}
+                                    for i in dict.fromkeys(str(x) for x in (c.get("dominados") or []))
+                                    if i in verdes_id and verdes_id[i].get("topico", "") in frase]})
     if not saida:
         raise ValueError("nenhuma frase válida na resposta")
     return saida
 
 
-def consultar(prompt, rotulo, validador):
-    """Manda o prompt para o primeiro gerador que funcionar (agy, depois gemini).
+def consultar(prompt, rotulo, validador, preferir=None):
+    """Manda o prompt para o primeiro gerador que funcionar (o preferido primeiro, os outros de reserva).
     Devolve (resultado_validado, nome_do_gerador)."""
     cfg = config()
     falhas = []
-    for metodo in cfg["ordem"]:
+    for metodo in ordem_com_preferencia(cfg, preferir):
         f = METODOS.get(metodo)
         if not f:
             continue
@@ -347,15 +405,15 @@ def _furigana_ok(frase, fg):
     return out if pos >= len(chars) else []
 
 
-def gerar(itens, quantidade, confusoes=None):
+def gerar(itens, quantidade, confusoes=None, verdes=None, preferir=None):
     """Devolve (cards, nome_do_gerador). Lanca RuntimeError com o motivo de cada falha."""
-    prompt = montar_prompt(itens, quantidade, confusoes)
-    return consultar(prompt, "frases", lambda d: validar(d, itens))
+    prompt = montar_prompt(itens, quantidade, confusoes, verdes)
+    return consultar(prompt, "frases", lambda d: validar(d, itens, verdes), preferir)
 
 
 # ---------------------------------------------------------------- kanji parecidos
 
-def explicar_confusao(a, b):
+def explicar_confusao(a, b, preferir=None):
     """Pede ao Antigravity a diferença entre dois kanji/palavras que o aluno confunde."""
     prompt = (
         "Você é um professor nativo de japonês. Um estudante brasileiro confunde "
@@ -382,4 +440,171 @@ def explicar_confusao(a, b):
                 "diferenca": str(d["diferenca"]).strip(), "dica": str(d.get("dica", "")).strip(),
                 "exemplos": ex[:4]}
 
-    return consultar(prompt, "parecidos", validador)
+    return consultar(prompt, "parecidos", validador, preferir)
+
+
+# ---------------------------------------------------------------- cadastro de palavras desconhecidas
+
+CATEGORIAS = ["verbo (godan)", "verbo (ichidan)", "verbo irregular", "verbo (suru)", "verbo auxiliar", "substantivo",
+              "adjetivo i", "adjetivo na", "advérbio", "partícula", "conjunção", "contador", "pronome", "sufixo",
+              "prefixo", "interjeição", "expressão", "gramática", "kanji"]
+
+
+def montar_prompt_cadastro(palavras, exemplos):
+    dados = [{"palavra": p["texto"], "frase": p.get("frase", ""), "traducao_da_frase": p.get("traducao", "")} for p in palavras]
+    return (
+        "Você é um professor nativo de japonês cadastrando vocabulário no caderno de estudos de um estudante brasileiro.\n"
+        "O aluno marcou, dentro de frases de revisão, palavras/kanji que ele NÃO conhece. Cadastre cada uma como tópico de estudo.\n\n"
+        "PALAVRAS MARCADAS (com a frase onde apareceram):\n" + json.dumps(dados, ensure_ascii=False) + "\n\n"
+        "EXEMPLOS DE TÓPICOS JÁ CADASTRADOS (siga exatamente este padrão de preenchimento):\n"
+        + json.dumps(exemplos, ensure_ascii=False) + "\n\n"
+        "REGRAS DO CADERNO:\n"
+        "1. \"topico\": a palavra na forma de dicionário/base, escrita como um japonês escreveria (verbos no infinitivo: 食べました → 食べる; "
+        "adjetivos na forma base). Se o aluno marcou só um pedaço de palavra, cadastre a palavra inteira que faz sentido no contexto da frase. "
+        "Se marcou um kanji isolado que não é palavra sozinho, cadastre a palavra da frase que usa esse kanji.\n"
+        "2. Se a palavra marcada estava conjugada, cadastre TAMBÉM, como item separado, o ponto gramatical da conjugação "
+        "(ex.: 食べてしまった → 食べる e 〜てしまう), com o tópico começando por 〜 e categoria \"gramática\". Não crie itens de "
+        "conjugações básicas demais (ます, た, て, ない).\n"
+        "3. \"leitura\": em hiragana quando o tópico tem kanji; em romaji (Hepburn, vogais longas dobradas: koohii) quando o tópico é só kana.\n"
+        "4. \"significado\": tradução curta em português do Brasil (vários sentidos separados por ; ).\n"
+        "5. \"estrutura\": como a palavra se encaixa na frase (ex.: \"〜を食べる\", \"[Verbo na forma -te] + しまう\", \"[subst.] + が + 好き\").\n"
+        "6. \"uso\": quando usar, em português, com uma frase de exemplo curta em japonês.\n"
+        "7. \"categoria\": uma destas: " + ", ".join(CATEGORIAS) + ".\n"
+        "8. \"jlpt\": N5, N4, N3, N2 ou N1 (o nível mais provável) ou \"\" se não for do JLPT.\n"
+        "9. \"sons\": para cada kanji do tópico, uma linha \"K: ON1・ON2 ／ kun1・kun2\" com on'yomi em katakana e kun'yomi em hiragana "
+        "com o okurigana entre parênteses (ex.: \"食: ショク・ジキ ／ た(べる)・く(う)\"), linhas separadas por \\n. \"\" se não tiver kanji.\n"
+        "10. \"origem\": a palavra exatamente como o aluno marcou.\n\n"
+        "Responda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, no formato:\n"
+        '{"itens":[{"topico":"","leitura":"","significado":"","estrutura":"","uso":"","categoria":"","jlpt":"","sons":"","origem":""}]}'
+    )
+
+
+def cadastrar_palavras(palavras, exemplos, preferir="claude"):
+    """Devolve (itens_no_formato_do_sistema, nome_do_gerador)."""
+    def validador(d):
+        lista = d.get("itens") if isinstance(d, dict) else d
+        if not isinstance(lista, list):
+            raise ValueError("JSON sem lista de itens")
+        out = []
+        for it in lista:
+            if not isinstance(it, dict):
+                continue
+            top = str(it.get("topico", "")).strip()
+            sig = str(it.get("significado", "")).strip()
+            if not top or not sig:
+                continue
+            jl = str(it.get("jlpt", "")).strip().upper()
+            out.append({"topico": top, "leitura": str(it.get("leitura", "")).strip(), "significado": sig,
+                        "estrutura": str(it.get("estrutura", "")).strip(), "uso": str(it.get("uso", "")).strip(),
+                        "categoria": str(it.get("categoria", "")).strip(),
+                        "jlpt": jl if jl in ("N1", "N2", "N3", "N4", "N5") else "",
+                        "sons": str(it.get("sons", "")).replace("\\n", "\n").strip(),
+                        "origem": str(it.get("origem", "")).strip()})
+        if not out:
+            raise ValueError("nenhum item válido na resposta")
+        return out
+    return consultar(montar_prompt_cadastro(palavras, exemplos), "cadastro", validador, preferir)
+
+
+# ---------------------------------------------------------------- questões de múltipla escolha
+
+TIPOS_QUIZ = ("correta", "incorreta", "lacuna")
+ENUNCIADOS = {"correta": "Qual destas frases está gramaticalmente correta?",
+              "incorreta": "Qual destas frases está INCORRETA?",
+              "lacuna": "Complete o espaço com a opção correta."}
+
+
+def montar_prompt_quiz(itens, quantidade, verdes=None):
+    dados = [{k: it.get(k, "") for k in
+              ("id", "topico", "leitura", "significado", "estrutura", "uso", "categoria", "jlpt")}
+             for it in itens]
+    dados = [{k: v for k, v in d.items() if v} for d in dados]
+    return (
+        "Você é um professor nativo de japonês criando questões de múltipla escolha para um estudante brasileiro.\n"
+        f"Crie exatamente {quantidade} questões que treinam o USO CORRETO dos itens de estudo abaixo dentro da frase.\n\n"
+        "ITENS DE ESTUDO (JSON):\n" + json.dumps(dados, ensure_ascii=False) + "\n\n"
+        + _secao_verdes(verdes) +
+        "TIPOS DE QUESTÃO (misture os três em proporções parecidas):\n"
+        "• \"correta\": 4 frases quase idênticas; só UMA está gramaticalmente correta e natural. As outras 3 diferem por um "
+        "detalhe mínimo ligado ao item estudado (partícula, conjugação, forma do verbo/adjetivo, ordem, palavra parecida), "
+        "para confundir quem não domina a estrutura.\n"
+        "• \"incorreta\": 4 frases parecidas usando o item; TRÊS estão corretas e naturais e só UMA tem um erro gramatical "
+        "sutil ligado ao item estudado. A resposta é a frase errada.\n"
+        "• \"lacuna\": uma frase com um espaço ＿＿＿ e 4 opções curtas para preencher; as opções são variações mínimas do "
+        "item (formas, conjugações, partículas ou palavras parecidas). Só uma completa a frase corretamente.\n\n"
+        "REGRAS:\n"
+        "1. Toda questão testa pelo menos 1 item de estudo; todos os itens devem aparecer em pelo menos uma questão.\n"
+        "2. Frases curtas, naturais, do dia a dia; vocabulário do mesmo nível JLPT dos itens ou mais fácil.\n"
+        "3. As opções erradas devem estar realmente erradas (não apenas pouco comuns) e a certa deve ser inequívoca. "
+        "As 4 opções precisam ser diferentes entre si.\n"
+        "4. Varie a posição da resposta certa entre as questões.\n"
+        "5. Em \"explicacoes\", explique em português, para CADA opção, por que ela está certa ou errada (curto).\n"
+        "6. Em \"frase\" coloque a frase correta completa: no tipo correta, a opção certa; no tipo incorreta, a versão "
+        "CORRIGIDA da frase errada; no tipo lacuna, a frase com o espaço preenchido. \"leitura\", \"romaji\", \"traducao\", "
+        "\"furigana\" e \"itens\" se referem a essa frase.\n"
+        "7. Em \"furigana\", liste cada kanji da frase, na ordem, com a leitura que ele tem NESTA frase "
+        "(ex.: [[\"三\",\"さん\"],[\"十\",\"じゅっ\"],[\"分\",\"ぷん\"]]); leituras especiais como 今日 vão inteiras: [\"今日\",\"きょう\"].\n"
+        + ("8. Use, quando couber com naturalidade, tópicos que o aluno já domina para completar as frases, e liste os ids "
+           "deles em \"dominados\".\n" if verdes else "") +
+        "\nResponda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, neste formato:\n"
+        '{"questoes":[{"tipo":"correta | incorreta | lacuna",'
+        '"enunciado":"a pergunta em português",'
+        '"lacuna":"a frase com ＿＿＿ (só no tipo lacuna; nos outros, \\"\\")",'
+        '"opcoes":["opção 1","opção 2","opção 3","opção 4"],'
+        '"resposta":0,'
+        '"explicacoes":["por que a opção 1 está certa/errada","…","…","…"],'
+        '"frase":"a frase correta completa","leitura":"a frase em hiragana","romaji":"a frase em romaji",'
+        '"traducao":"tradução natural em português do Brasil",'
+        '"furigana":[["kanji","leitura nesta frase"]],'
+        '"itens":[{"id":"id do item testado","na_frase":"como aparece na frase","funcao":"o que a questão testa sobre esse item"}]'
+        + (',"dominados":["id"]' if verdes else '') +
+        '}]}\n'
+        "(\"resposta\" é o índice 0 a 3 da opção que responde à pergunta; no tipo incorreta, é o índice da frase ERRADA.)"
+    )
+
+
+def validar_quiz(dados, itens, verdes=None):
+    lista = dados.get("questoes") if isinstance(dados, dict) else dados
+    if not isinstance(lista, list):
+        raise ValueError("JSON sem lista de questões")
+    saida = []
+    for q in lista:
+        if not isinstance(q, dict):
+            continue
+        tipo = str(q.get("tipo", "")).strip().lower()
+        if tipo not in TIPOS_QUIZ:
+            continue
+        ops = [str(o).strip() for o in (q.get("opcoes") or [])]
+        if len(ops) != 4 or not all(ops) or len(set(ops)) != 4:
+            continue
+        try:
+            resp = int(q.get("resposta"))
+        except (TypeError, ValueError):
+            continue
+        if not 0 <= resp <= 3:
+            continue
+        lac = ""
+        if tipo == "lacuna":
+            lac = re.sub(r"[＿_]{2,}|＿|\(\s*\)|（\s*）", "＿＿＿", str(q.get("lacuna", "")).strip())
+            if "＿＿＿" not in lac:
+                continue
+        frase = str(q.get("frase", "")).strip() or (ops[resp] if tipo == "correta" else "")
+        if not frase:
+            continue
+        exps = [str(e).strip() for e in (q.get("explicacoes") or [])][:4]
+        exps += [""] * (4 - len(exps))
+        try:
+            base = validar({"cards": [{**q, "frase": frase, "confusoes": []}]}, itens, verdes)[0]
+        except ValueError:
+            continue
+        base.update({"tipo": tipo, "enunciado": str(q.get("enunciado", "")).strip() or ENUNCIADOS[tipo],
+                     "lacuna": lac, "opcoes": ops, "resposta": resp, "explicacoes": exps})
+        saida.append(base)
+    if not saida:
+        raise ValueError("nenhuma questão válida na resposta")
+    return saida
+
+
+def gerar_quiz(itens, quantidade, verdes=None, preferir=None):
+    prompt = montar_prompt_quiz(itens, quantidade, verdes)
+    return consultar(prompt, "quiz", lambda d: validar_quiz(d, itens, verdes), preferir)

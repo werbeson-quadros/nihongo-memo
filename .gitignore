@@ -11,3 +11,7 @@ frases.json.tmp
 web/dados/
 confusoes.json
 confusoes.json.tmp
+desconhecidas.json
+desconhecidas.json.tmp
+preferencias.json
+preferencias.json.tmp

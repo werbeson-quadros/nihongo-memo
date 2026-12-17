@@ -1,6 +1,24 @@
 {
  "_leia": "Copie este arquivo como config.json para mudar algo. 'caminho' pode ser o caminho completo do executavel, ex.: C:\\Users\\voce\\.local\\bin\\agy.exe. 'modelo' vazio usa o padrao (veja 'agy models').",
- "ordem": ["agy-stream", "agy-print", "gemini"],
- "agy": {"caminho": "agy", "modelo": "", "timeout_segundos": 300},
- "gemini": {"caminho": "gemini", "modelo": "", "timeout_segundos": 240}
+ "ordem": [
+  "agy-stream",
+  "agy-print",
+  "claude",
+  "gemini"
+ ],
+ "agy": {
+  "caminho": "agy",
+  "modelo": "",
+  "timeout_segundos": 300
+ },
+ "gemini": {
+  "caminho": "gemini",
+  "modelo": "",
+  "timeout_segundos": 240
+ },
+ "claude": {
+  "caminho": "claude",
+  "modelo": "",
+  "timeout_segundos": 360
+ }
 }

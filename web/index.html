@@ -137,9 +137,15 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .act-more{font-size:18px;line-height:1}
 /* kanji parecidos */
 #stBackFrase{user-select:text;-webkit-user-select:text}
-#stBackFrase .kj{cursor:pointer;border-radius:4px;transition:background .15s}
-#stBackFrase .kj:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-#stBackFrase .kj.sel{background:#fdd835;color:#222;box-shadow:0 0 0 2px #fbc02d}
+#stBackFrase .ch{cursor:pointer;border-radius:4px;transition:background .15s}
+#stBackFrase .ch:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#stBackFrase .ch.sel{background:#fdd835;color:#222;box-shadow:0 0 0 2px #fbc02d}
+.cf-sec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.cf-sub{font-size:13px;color:var(--muted)}
+.st-dom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
+.st-dom .chip{font-size:14px;border-color:#43a047}
+#dkBtn.rodando{opacity:.8;cursor:progress}
+.seg label.off{opacity:.45;cursor:not-allowed}
 .kj-hint{text-align:center;font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .cfpop{position:fixed;z-index:85;width:min(440px,94vw);background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:grid;gap:8px}
 .cf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
@@ -178,6 +184,29 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .cf-st{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cf-st.err{color:var(--accent)}
 /* revisao */
+.quiz{width:min(780px,100%);display:grid;gap:12px;margin-bottom:16px;flex:none}
+.qz-tipo{justify-self:center;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 12px;border-radius:20px;background:var(--stripe)}
+.qz-tipo.t-correta{background:color-mix(in srgb,#43a047 18%,var(--paper));color:#2e7d32}
+.qz-tipo.t-incorreta{background:color-mix(in srgb,var(--accent) 16%,var(--paper));color:var(--accent)}
+.qz-tipo.t-lacuna{background:color-mix(in srgb,#1e88e5 16%,var(--paper));color:#1565c0}
+.qz-enun{text-align:center;font-size:18px;font-weight:600}
+.qz-lac{text-align:center;font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(24px,4vw,34px);line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.qz-buraco{display:inline-block;min-width:90px;border-bottom:3px solid var(--accent);margin:0 4px;color:var(--accent)}
+.qz-buraco.cheio{border-color:#43a047;color:#2e7d32;background:color-mix(in srgb,#43a047 10%,transparent);border-radius:6px 6px 0 0;padding:0 6px}
+.qz-ops{display:grid;gap:8px}
+.qz-op{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:4px 12px;text-align:left;background:var(--paper);border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.qz-op:hover{border-color:var(--muted)}
+.qz-n{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:700;font-size:14px;align-self:start}
+.qz-t{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(19px,2.8vw,24px);line-height:1.4}
+.qz-op.curta .qz-t{font-size:clamp(20px,3vw,26px)}
+.qz-op.ok{border-color:#43a047;background:color-mix(in srgb,#43a047 10%,var(--paper))}
+.qz-op.ok .qz-n{background:#43a047;color:#fff}
+.qz-op.bad{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--paper))}
+.qz-op.bad .qz-n{background:var(--accent);color:#fff}
+.qz-op.neutra{opacity:.85}
+.qz-ex{grid-column:2;font-size:13px;color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.45}
+.st-stage.quizm > .card{margin-top:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
 .seg label{padding:7px 14px;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}
 .seg input{position:absolute;opacity:0;pointer-events:none}
@@ -260,6 +289,7 @@ button.chip .spk{font-size:13px;opacity:.6}
   <div class="brand"><b>日本語</b>MEMO</div>
   <button class="btn primary" id="addBtn">+ Novo item</button>
   <button class="btn" id="revBtn" disabled title="Marque itens na caixinha à esquerda">Revisar (0)</button>
+  <button class="btn" id="dkBtn" hidden title="O Claude cadastra as palavras que você marcou como desconhecidas nas revisões">✨ Cadastrar palavras novas</button>
   <button class="btn" id="hideBtn" title="Atalho: H">Esconder respostas</button>
   <button class="btn" id="rehideBtn" hidden>Esconder de novo</button>
   <button class="btn" id="colorBtn" title="Liga/desliga a cor lateral de todos os itens">Cores: ligadas</button>
@@ -280,11 +310,15 @@ button.chip .spk{font-size:13px;opacity:.6}
 <div class="pop" id="pop" hidden></div>
 <div class="ctx" id="ctx" hidden></div>
 <div class="cfpop" id="cfPop" hidden>
-  <div class="cf-h"><span>Kanji parecido com</span><span id="cfSel"></span><span class="sp"></span><button type="button" class="cf-x" id="cfFechar" title="Fechar (Esc)">✕</button></div>
+  <div class="cf-h"><span>Selecionado:</span><span id="cfSel"></span><span class="sp"></span><button type="button" class="cf-x" id="cfFechar" title="Fechar (Esc)">✕</button></div>
+  <div class="cf-sec"><button type="button" class="btn" id="dkSalvar">📌 Não conheço: guardar para cadastrar</button><span class="muted" id="dkInfo" style="font-size:12px"></span></div>
+  <div id="cfKjBox">
+  <div class="cf-sub">Kanji parecido com <b id="cfKj"></b> (que você confunde):</div>
   <div id="cfExist" hidden></div>
   <input id="cfIn" autocomplete="off" placeholder="Digite em romaji, hiragana ou o kanji (ex.: motsu, もつ, 持)">
   <div class="cf-sug" id="cfSug"></div>
   <div class="muted" id="cfNota" style="font-size:12px"></div>
+  </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -298,6 +332,7 @@ button.chip .spk{font-size:13px;opacity:.6}
       <div class="seg" id="revModo">
         <label><input type="radio" name="revModo" value="flash" checked>🎴 Flashcards</label>
         <label><input type="radio" name="revModo" value="montar">🧩 Montar frases</label>
+        <label><input type="radio" name="revModo" value="quiz">❓ Múltipla escolha</label>
       </div></div>
     <div class="f" id="revDifBox"><label>Dificuldade</label>
       <div class="seg">
@@ -305,7 +340,12 @@ button.chip .spk{font-size:13px;opacity:.6}
         <label><input type="radio" name="revDif" value="dificil">Difícil: cada caractere</label>
       </div></div>
     <p class="muted" id="revModoTxt"></p>
-    <div class="f" style="max-width:220px"><label for="revQtd">Quantidade de frases</label><input type="number" id="revQtd" min="1" max="40"></div>
+    <div class="f"><label>Gerar frases com</label>
+      <div class="seg" id="revGer">
+        <label data-g="agy"><input type="radio" name="revGer" value="agy" checked>Antigravity</label>
+        <label data-g="claude"><input type="radio" name="revGer" value="claude">Claude</label>
+      </div></div>
+    <div class="f" style="max-width:220px"><label for="revQtd" id="revQtdLbl">Quantidade de frases</label><input type="number" id="revQtd" min="1" max="40"></div>
     <div id="revSaved" hidden><button type="button" class="btn" id="revUseSaved"></button></div>
     <div class="loading" id="revLoading" hidden><div class="spin"></div><span>Gerando frases… <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
     <p class="err" id="revErr" hidden></p>
@@ -324,6 +364,13 @@ button.chip .spk{font-size:13px;opacity:.6}
   </div>
   <div class="bar2"><i id="stBar"></i></div>
   <div class="st-stage" id="stStage">
+    <div class="quiz" id="quiz" hidden>
+      <div class="qz-tipo" id="qzTipo"></div>
+      <div class="qz-enun" id="qzEnun"></div>
+      <div class="qz-lac" id="qzLac" hidden></div>
+      <div class="qz-ops" id="qzOps"></div>
+      <div class="asm-msg" id="qzMsg"></div>
+    </div>
     <div class="asm" id="asm" hidden>
       <div class="asm-qt" id="asmQt">Monte a frase em japonês</div>
       <div class="asm-q" id="asmQ"></div>
@@ -339,11 +386,12 @@ button.chip .spk{font-size:13px;opacity:.6}
       </div>
       <div class="back">
         <div class="st-fraseRow"><div class="st-frase small" id="stBackFrase"></div><button type="button" class="tts" id="ttsFrase" title="Ouvir a frase" data-tts="">🔊</button></div>
-        <div class="kj-hint">toque nos kanji da frase (ou selecione) para marcar um kanji que você confunde</div>
+        <div class="kj-hint">toque nos caracteres da frase (ou selecione um trecho) para guardar uma palavra que você não conhece ou marcar um kanji que você confunde</div>
         <div class="st-leit" id="stBackLeit"></div>
         <div class="st-rom" id="stRom"></div>
         <div class="st-trad" id="stTrad"></div>
         <div class="st-itens" id="stItens"></div>
+        <div class="st-dom" id="stDom" hidden></div>
         <div class="st-conf" id="stConf"></div>
       </div>
     </div>
@@ -381,6 +429,7 @@ button.chip .spk{font-size:13px;opacity:.6}
     <div class="f"><label for="f_uso">Quando usar</label><textarea id="f_uso" name="uso" rows="3"></textarea></div>
     <div class="f"><label for="f_sons">Leituras do kanji</label><textarea id="f_sons" name="sons" rows="2" placeholder="音: ショク・ジキ&#10;訓: た(べる)・く(う)"></textarea></div>
     <div class="f"><label>Cor da borda</label><div class="palette" id="dlgPalette"></div></div>
+    <p class="err" id="dupMsg" hidden></p>
     <div class="foot">
       <button type="button" class="btn danger" id="delBtn">Excluir</button>
       <span class="sp"></span>
@@ -560,6 +609,7 @@ async function flush(){
   }finally{ saving = false; }
 }
 function adopt(d){
+  state.carregado = true;
   state.rev = d.rev || 0;
   state.columns = normCols(d.columns);
   state.items = (Array.isArray(d.items) ? d.items : []).map(normItem);
@@ -577,7 +627,7 @@ async function pull(force){
     if(!dirty) setStatus(state.items.length + (state.items.length === 1 ? ' item' : ' itens'));
   }catch(e){ setStatus('Servidor offline', 'err'); }
 }
-window.addEventListener('focus', () => pull());
+window.addEventListener('focus', () => { pull(); if(typeof carregarDesc === 'function') carregarDesc(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) pull(); });
 setInterval(() => { if(!document.hidden) pull(); }, 15000);
 window.addEventListener('pagehide', () => {
@@ -731,7 +781,31 @@ window.addEventListener('scroll', closePalette, true);
 /* ---------- editor ---------- */
 let editing = null, dlgColor = '';
 function paintDlgPalette(){ buildSwatches($('#dlgPalette'), dlgColor, c => { dlgColor = c; paintDlgPalette(); }); }
+/* ---------- regra única contra tópicos duplicados ---------- */
+const hira = s => String(s || '').replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const normTop = t => String(t || '').replace(/\s*[(（].*?[)）]\s*/g, '').replace(/[\s　]/g, '').replace(/^[〜～~]+/, '').replace(/。$/, '');
+const soKanaTop = t => /^[\u3040-\u30ffー〜～・]+$/.test(t);
+const normLeit = l => { const x = hira(normTop(l)); return /^[\u3040-\u30ffー・]+$/.test(x) ? x : ''; };
+function mesmoTopico(a, b){
+  // duplicado = mesmo tópico (ignorando 〜, espaços e descrições entre parênteses) com a mesma leitura
+  const ta = normTop(a.topico), tb = normTop(b.topico);
+  const semSuru = t => t.length > 2 && t.endsWith('する') && /[\u3400-\u9fff]/.test(t.slice(0, -2)) ? t.slice(0, -2) : t;  // 案内する = 案内
+  if(!ta || !tb || (ta !== tb && semSuru(ta) !== semSuru(tb))) return false;
+  if(soKanaTop(ta)) return true;
+  const la = normLeit(a.leitura), lb = normLeit(b.leitura);
+  const lsem = l => l.length > 2 && l.endsWith('する') ? l.slice(0, -2) : l;
+  return !la || !lb || lsem(la) === lsem(lb);
+}
+function talvezMesmo(a, b){
+  // mesma leitura com escrita diferente (つかう × 使う): pode ser a mesma palavra, ou só um homófono
+  const ka = soKanaTop(normTop(a.topico)) ? hira(normTop(a.topico)) : normLeit(a.leitura);
+  const kb = soKanaTop(normTop(b.topico)) ? hira(normTop(b.topico)) : normLeit(b.leitura);
+  return !!ka && ka === kb && (soKanaTop(normTop(a.topico)) !== soKanaTop(normTop(b.topico)));
+}
+const acharDuplicado = (v, ignorar) => state.items.find(i => i !== ignorar && mesmoTopico(v, i));
+let dupAvisado = null;
 function openEditor(it){
+  $('#dupMsg').hidden = true; dupAvisado = null;
   editing = it || null;
   $('#dlgTitle').textContent = it ? 'Editar item' : 'Novo item';
   for(const c of COLS) $('#f_' + c.id).value = it ? it[c.id] : '';
@@ -753,6 +827,18 @@ $('#form').addEventListener('submit', e => {
   for(const c of COLS) v[c.id] = $('#f_' + c.id).value.replace(/\s+$/, '').replace(/^\s+/, '');
   if(!v.topico){ $('#f_topico').focus(); return; }
   if(!v.leitura && isKana(v.topico)) v.leitura = toRomaji(v.topico);
+  const dupe = acharDuplicado(v, editing);
+  const msg = $('#dupMsg');
+  if(dupe){
+    msg.textContent = `Este tópico já existe na lista: 「${dupe.topico}」 (${dupe.leitura || 'sem leitura'}, posição ${state.items.indexOf(dupe) + 1}). Edite o existente em vez de criar outro.`;
+    msg.hidden = false; $('#f_topico').focus(); return;
+  }
+  const parecido = state.items.find(i => i !== editing && talvezMesmo(v, i));
+  const chave = parecido ? parecido.id + '|' + v.topico : null;
+  if(parecido && dupAvisado !== chave){
+    msg.textContent = `Atenção: 「${parecido.topico}」 tem a mesma leitura (${parecido.leitura}). Se for a mesma palavra, edite a existente. Se for outra palavra (homófono), clique em Salvar de novo.`;
+    msg.hidden = false; dupAvisado = chave; return;
+  }
   let id;
   if(editing){ Object.assign(editing, v, { cor: dlgColor }); id = editing.id; }
   else { const it = normItem({ ...v, cor: dlgColor, id: newId() }); state.items.push(it); id = it.id; }
@@ -834,6 +920,29 @@ function revBusy(on){
   if(on){ const t0 = Date.now(); $('#revTime').textContent = '0s';
     revTimer = setInterval(() => $('#revTime').textContent = Math.round((Date.now() - t0) / 1000) + 's', 1000); }
 }
+let revStatus = null;
+const gerSel = () => (document.querySelector('input[name=revGer]:checked') || {}).value || 'agy';
+const NOME_GER = { agy: 'Antigravity', claude: 'Claude' };
+function pintarGerador(){
+  const st = revStatus; if(!st) return;
+  const tem = { agy: !!st.agy, claude: !!st.claude };
+  document.querySelectorAll('#revGer label').forEach(l => {
+    const g = l.dataset.g; l.classList.toggle('off', !tem[g]);
+    l.title = tem[g] ? '' : (g === 'agy' ? 'Antigravity CLI (agy) não encontrado no PC servidor' : 'Claude Code (claude) não encontrado no PC servidor');
+  });
+  let g = st.preferido in tem && tem[st.preferido] ? st.preferido : (tem.agy ? 'agy' : tem.claude ? 'claude' : st.preferido);
+  const r = document.querySelector(`input[name=revGer][value="${g}"]`); if(r) r.checked = true;
+  const outro = g === 'agy' ? 'claude' : 'agy';
+  $('#revGen').textContent = !tem.agy && !tem.claude
+    ? '⚠ Nem o Antigravity (agy) nem o Claude Code (claude) foram encontrados no PC servidor. Veja o LEIA-ME.'
+    : `As frases serão criadas pelo ${NOME_GER[g]} instalado no PC servidor` + (tem[outro] ? ` (se ele falhar, o ${NOME_GER[outro]} assume).` : '.');
+}
+document.querySelectorAll('input[name=revGer]').forEach(r => r.onchange = () => {
+  if(revStatus && !revStatus[r.value]){ pintarGerador(); toast(r.value === 'claude' ? 'O Claude Code não foi encontrado no PC servidor.' : 'O Antigravity não foi encontrado no PC servidor.'); return; }
+  if(revStatus) revStatus.preferido = r.value;
+  fetch('api/preferencias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gerador: r.value }) }).catch(() => {});
+  pintarGerador();
+});
 async function openReview(){
   revIds = state.items.filter(i => selected.has(i.id)).map(i => i.id);
   if(!revIds.length) return;
@@ -845,16 +954,22 @@ async function openReview(){
   $('#revErr').hidden = true; $('#revSaved').hidden = true; revSaved = null; revBusy(false);
   $('#revGen').textContent = 'Verificando o gerador de frases…';
   revDlg.showModal();
-  fetch('api/gerador').then(r => r.json()).then(st => {
-    $('#revGen').textContent = st.agy ? 'As frases serão criadas pelo Antigravity instalado no PC servidor.'
-      : st.gemini ? 'Antigravity (agy) não encontrado — as frases serão criadas pelo Gemini CLI.'
-      : '⚠ Nem o Antigravity CLI (agy) nem o Gemini CLI foram encontrados no PC servidor. Veja o LEIA-ME.';
-  }).catch(() => $('#revGen').textContent = '⚠ Não consegui falar com o servidor.');
+  fetch('api/gerador').then(r => r.json()).then(st => { revStatus = st; pintarGerador(); })
+    .catch(() => $('#revGen').textContent = '⚠ Não consegui falar com o servidor.');
+  checarSalvas();
+}
+async function checarSalvas(){
+  // flashcards e montagem usam as mesmas frases; a múltipla escolha tem as próprias questões
+  $('#revSaved').hidden = true; revSaved = null;
+  if(!revIds.length) return;
+  const quiz = modoSel() === 'quiz';
   try{
-    const r = await fetch('api/frases?ids=' + encodeURIComponent(revIds.join(',')), { cache:'no-store' });
-    if(r.ok){
+    const r = await fetch('api/frases?ids=' + encodeURIComponent(revIds.join(',')) + (quiz ? '&tipo=quiz' : ''), { cache:'no-store' });
+    if(r.ok && (quiz ? 'quiz' : 'flash') === modoSel().replace('montar', 'flash')){
       revSaved = await r.json();
-      $('#revUseSaved').textContent = `Revisar frases já geradas (${revSaved.cards.length} frases, ${revSaved.criado})`;
+      $('#revUseSaved').textContent = quiz
+        ? `Responder questões já geradas (${revSaved.cards.length} questões, ${revSaved.criado})`
+        : `Revisar frases já geradas (${revSaved.cards.length} frases, ${revSaved.criado})`;
       $('#revSaved').hidden = false;
     }
   }catch{}
@@ -866,6 +981,9 @@ const modoSel = () => (document.querySelector('input[name=revModo]:checked') || 
 const difSel = () => (document.querySelector('input[name=revDif]:checked') || {}).value || 'normal';
 function modoTxt(){
   $('#revDifBox').hidden = modoSel() !== 'montar';
+  $('#revGo').textContent = modoSel() === 'quiz' ? 'Gerar questões novas' : 'Gerar frases novas';
+  $('#revQtdLbl').textContent = modoSel() === 'quiz' ? 'Quantidade de questões' : 'Quantidade de frases';
+  if(modoSel() === 'quiz'){ $('#revModoTxt').textContent = 'Perguntas com 4 opções: escolher a frase correta, achar a frase incorreta ou preencher o espaço. As opções diferem em detalhes mínimos dos tópicos selecionados.'; return; }
   $('#revModoTxt').textContent = modoSel() === 'montar'
     ? (difSel() === 'dificil'
       ? 'Você vê a tradução e monta a frase posicionando cada kanji e cada kana separadamente.'
@@ -874,7 +992,7 @@ function modoTxt(){
 }
 document.querySelectorAll('input[name=revModo]').forEach(r => {
   if(r.value === LS.get('revModo', 'flash')) r.checked = true;
-  r.onchange = () => { LS.set('revModo', modoSel()); modoTxt(); };
+  r.onchange = () => { LS.set('revModo', modoSel()); modoTxt(); if(revDlg.open) checarSalvas(); };
 });
 document.querySelectorAll('input[name=revDif]').forEach(r => {
   if(r.value === LS.get('revDif', 'normal')) r.checked = true;
@@ -887,7 +1005,7 @@ $('#revGo').onclick = async () => {
   revAbort = new AbortController();
   try{
     const r = await fetch('api/frases', { method:'PUT', signal: revAbort.signal, headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ids: revIds, quantidade: +$('#revQtd').value || 10 }) });
+      body: JSON.stringify({ ids: revIds, quantidade: +$('#revQtd').value || 10, gerador: gerSel(), tipo: modoSel() === 'quiz' ? 'quiz' : undefined }) });
     const j = await r.json().catch(() => ({ erro: 'resposta inválida do servidor' }));
     if(!r.ok) throw new Error(j.erro || ('erro ' + r.status));
     revAbort = null; revDlg.close(); startStudy(j.cards, null, modoSel(), difSel());
@@ -1049,18 +1167,23 @@ function buscarKanji(q, excluir, palavraPrimeiro){
 
 /* seleção de kanji no verso */
 const kjSel = new Set();
-function unidadesSel(){
+function trechosDe(soKanji){
+  // pedaços contínuos selecionados (soKanji: só kanji, para "kanji parecido")
   const idx = [...kjSel].sort((a, b) => a - b), fr = study.atual ? study.atual.frase : '';
   const us = []; let cur = '', ant = -2;
-  for(const i of idx){ if(i === ant + 1) cur += fr[i]; else { if(cur) us.push(cur); cur = fr[i]; } ant = i; }
+  for(const i of idx){
+    const ch = fr[i]; if(soKanji && !KJ.test(ch)){ ant = -2; continue; }
+    if(i === ant + 1) cur += ch; else { if(cur) us.push(cur); cur = ch; } ant = i;
+  }
   if(cur) us.push(cur);
   return us;
 }
-function pintarSel(){ document.querySelectorAll('#stBackFrase .kj').forEach(s => s.classList.toggle('sel', kjSel.has(+s.dataset.i))); }
+const unidadesSel = () => trechosDe(true);
+function pintarSel(){ document.querySelectorAll('#stBackFrase .ch').forEach(s => s.classList.toggle('sel', kjSel.has(+s.dataset.i))); }
 function limparSel(){ kjSel.clear(); pintarSel(); fecharCf(); }
 $('#stBackFrase').addEventListener('mouseup', () => {
   const s = getSelection(); if(!s || s.isCollapsed) return;
-  const spans = [...document.querySelectorAll('#stBackFrase .kj')].filter(sp => s.containsNode(sp, true));
+  const spans = [...document.querySelectorAll('#stBackFrase .ch')].filter(sp => s.containsNode(sp, true));
   s.removeAllRanges();
   if(!spans.length) return;
   kjSel.clear(); spans.forEach(sp => kjSel.add(+sp.dataset.i)); pintarSel(); abrirCf();
@@ -1079,11 +1202,17 @@ function cliqueKanji(sp){
 const cfPop = $('#cfPop'), cfIn = $('#cfIn'), cfSug = $('#cfSug');
 let cfLista = [], cfAtivo = 0;
 async function abrirCf(){
-  const us = unidadesSel(); if(!us.length){ fecharCf(); return; }
+  const tr = trechosDe(false), us = unidadesSel(); if(!tr.length){ fecharCf(); return; }
   const box = $('#cfSel'); box.textContent = '';
-  us.forEach(u => box.append(el('b', 'chip', u)));
+  tr.forEach(u => box.append(el('b', 'chip', u)));
+  $('#dkInfo').textContent = '';
+  $('#dkSalvar').textContent = tr.length > 1 ? `📌 Não conheço: guardar estes ${tr.length} para cadastrar` : '📌 Não conheço: guardar para cadastrar';
+  $('#cfKjBox').hidden = !us.length;
+  $('#cfKj').textContent = us.join('、');
+  cfPop.hidden = false;
+  if(!us.length){ posicionarCf(); return; }
   pintarExistentes(us);
-  cfPop.hidden = false; posicionarCf();
+  posicionarCf();
   cfIn.focus();
   await carregarDic();
   $('#cfNota').textContent = KD.completo ? '' : 'Dicionário completo de kanji ainda não baixado: sugerindo só os kanji da sua lista. Feche e abra o iniciar.bat com internet para baixar.';
@@ -1164,6 +1293,74 @@ async function removerConf(c){
     confs = await r.json(); renderConf(); vigiarConfs();
   });
 }
+
+/* ---------- palavras que o usuário não conhece (lista oculta) ---------- */
+let dk = { pendentes: 0, novos: 0, job: { status: 'parado' } }, dkTimer = null;
+function pintarDk(){
+  const b = $('#dkBtn'), rod = dk.job && dk.job.status === 'rodando';
+  b.hidden = !dk.pendentes && !rod;
+  b.disabled = rod; b.classList.toggle('rodando', rod);
+  b.textContent = rod ? `⏳ Claude cadastrando ${dk.job.n || ''} palavra${dk.job.n === 1 ? '' : 's'}…` : `✨ Cadastrar palavras novas (${dk.pendentes})`;
+}
+async function carregarDesc(){
+  try{ dk = await (await fetch('api/desconhecidas', { cache: 'no-store' })).json(); }catch{ return; }
+  pintarDk();
+  if(dk.novos > 0) await receberNovos();
+  else if(dk.job && dk.job.status === 'erro' && !dk.job.visto){
+    toast('O cadastro das palavras novas falhou: ' + (dk.job.msg || 'erro desconhecido') + '. As palavras continuam guardadas; tente de novo.');
+    fetch('api/desconhecidas/consumir', { method: 'POST' }).catch(() => {});
+  }
+  clearTimeout(dkTimer);
+  if(dk.job && dk.job.status === 'rodando') dkTimer = setTimeout(carregarDesc, 4000);
+}
+async function receberNovos(){
+  if(!state.carregado) return;           // só recebe depois que a sua lista carregou (nunca salvar uma lista vazia)
+  let j;
+  try{ j = await (await fetch('api/desconhecidas/consumir', { method: 'POST' })).json(); }catch{ return; }
+  dk = j.resumo || dk; pintarDk();
+  const novos = [];
+  for(const it of (j.itens || []).map(normItem)){
+    if(!normTop(it.topico) || acharDuplicado(it) || novos.some(n => mesmoTopico(n, it))) continue;
+    if(state.items.some(i => i.id === it.id)) it.id = newId();
+    novos.push(it);
+  }
+  const job = (j.resumo && j.resumo.job) || {};
+  if(!novos.length){
+    if(job.status === 'ok') toast('O Claude terminou o cadastro, mas as palavras já estavam na sua lista.');
+    return;
+  }
+  state.items.unshift(...novos);
+  renderRows(); save();
+  const nomes = novos.map(i => i.topico);
+  toast(`${novos.length} tópico${novos.length > 1 ? 's' : ''} novo${novos.length > 1 ? 's' : ''} no topo da lista: ${nomes.slice(0, 6).join('、')}${nomes.length > 6 ? '…' : ''}`, 'Ver', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    novos.forEach(it => { const r = rowsEl.querySelector(`.row[data-id="${it.id}"]`); if(r){ r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1600); } });
+  });
+}
+$('#dkBtn').onclick = async () => {
+  try{
+    const r = await fetch('api/desconhecidas/cadastrar', { method: 'POST' });
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.erro || r.status);
+    dk = j; pintarDk();
+    toast('O Claude está cadastrando as palavras. Pode continuar usando o app; os tópicos novos aparecem no topo da lista quando ele terminar.');
+    clearTimeout(dkTimer); dkTimer = setTimeout(carregarDesc, 4000);
+  }catch(e){ toast('Não consegui iniciar o cadastro: ' + e.message); }
+};
+$('#dkSalvar').onclick = async () => {
+  const c = study.atual, tr = trechosDe(false); if(!c || !tr.length) return;
+  try{
+    for(const t of tr){
+      const r = await fetch('api/desconhecidas', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texto: t, frase: c.frase, leitura: c.leitura, traducao: c.traducao }) });
+      const j = await r.json(); if(!r.ok) throw new Error(j.erro || r.status);
+      dk = j;
+    }
+  }catch(e){ toast('Não consegui guardar: ' + e.message); return; }
+  pintarDk();
+  toast(`Guardado: ${tr.join('、')}. Quando quiser, clique em “Cadastrar palavras novas” na tela principal.`);
+  limparSel();
+};
 
 /* bloco "kanji que você confunde" no verso */
 function renderConf(){
@@ -1266,7 +1463,7 @@ function marcarFrase(target, frase, termos){
     const box = on[i] ? el('mark', '') : document.createDocumentFragment();
     for(let k = i; k < j; k++){
       const ch = frase[k];
-      if(KJ.test(ch)){ const sp = el('span', 'kj', ch); sp.dataset.i = k; box.append(sp); } else box.append(ch);
+      if(!/[。、．，！？!?,.「」『』…\s　]/.test(ch)){ const sp = el('span', KJ.test(ch) ? 'ch kj' : 'ch', ch); sp.dataset.i = k; box.append(sp); } else box.append(ch);
     }
     target.append(box);
     i = j;
@@ -1276,9 +1473,11 @@ function showCard(){
   if(TTS.ok) speechSynthesis.cancel();
   const done = study.pos >= study.order.length;
   card.hidden = done; $('#stEnd').hidden = !done;
-  const montar = study.modo === 'montar';
+  const montar = study.modo === 'montar', quiz = study.modo === 'quiz';
   ['stPrev','stLeit','stFlip','stNext','stWrong','stRight','stCheck','stClear','stReveal'].forEach(id => $('#' + id).hidden = done);
   $('#asm').hidden = done || !montar;
+  $('#quiz').hidden = done || !quiz;
+  $('#stStage').classList.toggle('quizm', quiz && !done);
   $('#stSom').hidden = !montar;
   $('#stStage').classList.toggle('montar', montar && !done);
   $('#stNext').classList.remove('primary');
@@ -1306,14 +1505,22 @@ function showCard(){
     d.append(f, el('div', 'fn', u.funcao));
     box.append(d);
   }
-  $('#stLeit').hidden = montar; $('#stFlip').hidden = montar; $('#stWrong').hidden = true; $('#stRight').hidden = true;
+  const dom = $('#stDom'); dom.textContent = '';
+  const doms = (c.dominados || []).map(d => ({ d, it: findItem(d.id) })).filter(x => x.d.topico || x.it);
+  dom.hidden = !doms.length;
+  if(doms.length){
+    dom.append('✓ Tópicos que você já domina nesta frase:');
+    doms.forEach(({ d, it }) => { const ch = el('button', 'chip'); ch.type = 'button'; ch.dataset.tts = textoTopico(it, it ? it.topico : d.topico); ch.title = (it && it.significado) || 'Ouvir'; ch.textContent = it ? it.topico : d.topico; dom.append(ch); });
+  }
+  $('#stLeit').hidden = montar || quiz; $('#stFlip').hidden = montar || quiz; $('#stWrong').hidden = true; $('#stRight').hidden = true;
   ['stCheck','stClear','stReveal'].forEach(id => $('#' + id).hidden = !montar);
   renderConf();
   $('#stPrev').disabled = study.pos === 0;
   if(montar){ card.hidden = true; asmStart(c); }
+  if(quiz){ card.hidden = true; quizStart(c); }
 }
 function flip(){
-  if(study.pos >= study.order.length || study.modo === 'montar') return;
+  if(study.pos >= study.order.length || study.modo === 'montar' || study.modo === 'quiz') return;
   study.flipped = !study.flipped; card.classList.toggle('flipped', study.flipped);
   $('#stFlip').hidden = study.flipped; $('#stLeit').hidden = study.flipped;
   $('#stWrong').hidden = !study.flipped; $('#stRight').hidden = !study.flipped;
@@ -1324,7 +1531,7 @@ function showEnd(){
   const erradas = study.order.filter(i => study.res[i] === false);
   $('#stProg').textContent = 'Fim';
   const e = $('#stEnd'); e.textContent = '';
-  e.append(el('div', 'big', `${certo} / ${study.order.length}`), el('div', 'muted', 'frases que você acertou'));
+  e.append(el('div', 'big', `${certo} / ${study.order.length}`), el('div', 'muted', study.modo === 'quiz' ? 'questões que você acertou' : 'frases que você acertou'));
   const bts = el('div', 'st-bot');
   if(erradas.length){ const b = el('button', 'btn primary', `Revisar as que errei (${erradas.length})`); b.onclick = () => startStudy(study.cards, shuffle(erradas.slice())); bts.append(b); }
   const r = el('button', 'btn', 'Recomeçar'); r.onclick = () => startStudy(study.cards); bts.append(r);
@@ -1332,9 +1539,9 @@ function showEnd(){
   e.append(bts);
 }
 card.onclick = e => {
-  const kj = e.target.closest('#stBackFrase .kj');
+  const kj = e.target.closest('#stBackFrase .ch');
   if(kj && study.flipped !== undefined && (card.classList.contains('flipped'))){ cliqueKanji(kj); return; }
-  if(e.target.closest('#stBackFrase, .st-conf')) return;   // no verso, a frase e o bloco de parecidos não viram o cartão
+  if(e.target.closest('#stBackFrase, .st-conf') && !e.target.closest('[data-tts]')) return;   // no verso, a frase e o bloco de parecidos não viram o cartão
   const t = e.target.closest('[data-tts]');
   if(t){ falar(t.dataset.tts, t.closest('button') || t); return; }
   flip();
@@ -1352,6 +1559,13 @@ function studyKey(e){
   if(e.key === 'Escape'){ if(!cfPop.hidden){ limparSel(); return; } closeStudy(); return; }
   // Enter/espaço num botão focado já acionam o próprio botão: não processar duas vezes
   if((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.hidden && e.target.offsetParent) return;
+  if(study.modo === 'quiz' && study.pos < study.order.length){
+    if(/^[1-4]$/.test(e.key) && !qz.respondida){ e.preventDefault(); quizResponder(+e.key - 1); }
+    else if(e.key === 'Enter' && qz.respondida){ e.preventDefault(); study.pos++; showCard(); }
+    else if(e.key === 'ArrowRight'){ study.pos++; showCard(); }
+    else if(e.key === 'ArrowLeft' && study.pos > 0){ study.pos--; showCard(); }
+    return;
+  }
   if(study.modo === 'montar' && study.pos < study.order.length){
     if(e.key === 'Enter'){ e.preventDefault(); if(asm.fim){ study.pos++; showCard(); } else asmCheck(); }
     else if(e.key === 'Backspace' && !asm.fim && asm.resp.length){ e.preventDefault(); asm.pool.push(asm.resp.pop()); asmLimparMarcas(); asmRender(); }
@@ -1364,6 +1578,62 @@ function studyKey(e){
   else if(e.key === 'ArrowLeft' && study.pos > 0){ study.pos--; showCard(); }
   else if(study.flipped && e.key === '1') judge(false);
   else if(study.flipped && e.key === '2') judge(true);
+}
+
+/* ---------- revisão: múltipla escolha ---------- */
+const qz = { ordem: [], certa: 0, respondida: false, escolha: -1 };
+const TIPO_TXT = { correta: '✓ Escolha a frase correta', incorreta: '✗ Escolha a frase incorreta', lacuna: '＿ Preencha o espaço' };
+function quizStart(c){
+  qz.ordem = shuffle([0, 1, 2, 3]);                     // embaralha as opções (a IA tende a repetir a posição)
+  qz.certa = qz.ordem.indexOf(c.resposta);
+  qz.respondida = false; qz.escolha = -1;
+  $('#qzTipo').textContent = TIPO_TXT[c.tipo] || '';
+  $('#qzTipo').className = 'qz-tipo t-' + c.tipo;
+  $('#qzEnun').textContent = c.enunciado || '';
+  const lac = $('#qzLac'); lac.textContent = ''; lac.hidden = c.tipo !== 'lacuna';
+  if(c.tipo === 'lacuna') pintarLacuna(c, null);
+  $('#qzMsg').textContent = ''; $('#qzMsg').className = 'asm-msg';
+  quizRender(c);
+}
+function pintarLacuna(c, preenchido){
+  const lac = $('#qzLac'); lac.textContent = '';
+  const partes = c.lacuna.split('＿＿＿');
+  partes.forEach((p, i) => {
+    lac.append(p);
+    if(i < partes.length - 1) lac.append(el('span', 'qz-buraco' + (preenchido ? ' cheio' : ''), preenchido || '　　　'));
+  });
+}
+function quizRender(c){
+  const box = $('#qzOps'); box.textContent = '';
+  qz.ordem.forEach((orig, pos) => {
+    const b = el('button', 'qz-op' + (c.tipo === 'lacuna' ? ' curta' : '')); b.type = 'button';
+    b.append(el('span', 'qz-n', String(pos + 1)), el('span', 'qz-t', c.opcoes[orig]));
+    if(qz.respondida){
+      const certa = pos === qz.certa, minha = pos === qz.escolha;
+      // no tipo "incorreta", a opção certa da questão é a frase ERRADA
+      b.classList.add(certa ? 'ok' : (minha ? 'bad' : 'neutra'));
+      const sel = c.tipo === 'incorreta' ? (certa ? '✗ esta é a frase errada' : '✓ frase correta') : (certa ? '✓ correta' : '✗ errada');
+      const ex = el('div', 'qz-ex'); ex.append(el('b', '', sel + (minha ? ' (sua resposta)' : '') + ' — '), c.explicacoes[orig] || '');
+      b.append(ex);
+      b.title = 'Ouvir';
+      b.onclick = () => falarAgora(c.opcoes[orig]);
+    } else {
+      b.onclick = () => quizResponder(pos);
+    }
+    box.append(b);
+  });
+}
+function quizResponder(pos){
+  const c = study.atual; if(qz.respondida || !c) return;
+  qz.respondida = true; qz.escolha = pos;
+  const acertou = pos === qz.certa;
+  study.res[study.order[study.pos]] = acertou;
+  if(c.tipo === 'lacuna') pintarLacuna(c, c.opcoes[c.resposta]);
+  quizRender(c);
+  const m = $('#qzMsg'); m.className = 'asm-msg ' + (acertou ? 'ok' : 'err');
+  m.textContent = acertou ? '✓ Acertou!' : '✗ Não foi dessa vez. Veja a explicação de cada opção.';
+  card.hidden = false; card.classList.add('flipped');            // verso: a frase correta com leitura, tradução e tópicos
+  $('#stNext').classList.add('primary');
 }
 
 /* ---------- revisão: montar frases ---------- */
@@ -1749,7 +2019,8 @@ window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer
 /* ---------- iniciar ---------- */
 renderHead(); applyColumns(); applyHide(); applyColors();
 carregarConfs();
-pull(true).then(() => { const y = LS.get('scroll', 0); if(y) requestAnimationFrame(() => window.scrollTo(0, y)); });
+pull(true).then(() => {
+  carregarDesc(); const y = LS.get('scroll', 0); if(y) requestAnimationFrame(() => window.scrollTo(0, y)); });
 </script>
 </body>
 </html>
