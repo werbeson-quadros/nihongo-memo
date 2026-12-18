@@ -60,3 +60,41 @@ KANJI PARECIDOS
 Seus itens ficam em dados.json (copia diaria automatica em backups\).
 Porta diferente:  py servidor.py 8766
 Baixar fontes de novo:  py baixar_fontes.py --forcar
+
+ESTATISTICAS (aba "📊 Estatísticas", no topo)
+  O histórico (historico.json) começa a contar a partir desta versão: respostas das
+  revisões e mudanças de cor só aparecem daqui para frente.
+  - Números do período (7 dias, 30 dias ou tudo) e filtro por modo de revisão.
+  - Radar de memória: estima quanto você ainda lembra de cada tópico (cada acerto
+    alonga a memória, cada erro encurta, e o tempo sem revisar faz ela cair).
+    Mostra o que revisar agora, o que já merece ficar verde e os verdes em risco.
+  - Conselho de estudo: o agente escolhido (Antigravity ou Claude) lê suas
+    estatísticas e monta prioridades e um plano; "Revisar estes" já abre a revisão.
+  - Atividade (mapa de dias estudados e acerto por semana), ranking de erros por
+    tópico, taxa de erro por categoria/JLPT/modo/tipo de questão/cor, e o movimento
+    das cores (quantos tópicos entraram ou saíram de cada cor).
+
+VOZES DO IRODORI-TTS (opcional)
+  Vozes japonesas geradas por IA no seu PC, bem mais naturais que as do navegador.
+  Precisa de placa de vídeo NVIDIA (uns 5 GB de memória de vídeo) e ~10 GB de disco.
+  1. Dê dois cliques em instalar_irodori.bat e espere (na primeira vez baixa o PyTorch e o
+     modelo Irodori-TTS-v5-Small, e cria 13 vozes: 6 masculinas, 6 femininas e 1 narradora).
+  2. Feche e abra de novo o iniciar.bat.
+  3. No app, botão "🔊 Voz" no topo: escolha a voz do navegador ou uma voz do Irodori (▶ ouve uma amostra).
+  As falas geradas ficam guardadas em audio_cache\ e não são geradas de novo.
+  Se algo der errado, veja irodori\worker.log.
+
+MODO ESCUTA (🎧, na janela de revisão)
+  Para cada questão, o agente escolhido cria um diálogo entre um homem e uma mulher (3 a 6 falas
+  de cada) usando 1 ou 2 dos tópicos selecionados e alguns tópicos verdes, no estilo da prova de
+  escuta do JLPT: a narradora apresenta a situação e a pergunta, o diálogo faz zigue-zague para
+  enganar, a pergunta é repetida e então aparecem 4 alternativas em japonês.
+  - O homem e a mulher são vozes sorteadas do Irodori (sem ele, vozes do navegador).
+  - Velocidade 0,8× a 1,2×, contador de audições ("Acertou ouvindo uma vez só!" vale mais).
+  - Só na correção aparecem: a transcrição com furigana e tradução, as falas 🔑 que decidem a
+    resposta, as ⚠ pegadinhas, e os tópicos/gramática usados.
+  - Na transcrição: ▶ ouve uma fala, ✍ faz ditado dela (escreva o que ouviu e veja o que
+    acertou/faltou), "Ouvir lendo" acompanha o texto e "Shadowing" deixa um silêncio depois de
+    cada fala para você repetir em voz alta.
+  Teclas: espaço = ouvir/parar, 1 a 4 = responder, Enter = próxima.
+

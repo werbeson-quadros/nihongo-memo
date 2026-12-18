@@ -183,6 +183,135 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .cf-exj{font-family:'Noto Sans JP',sans-serif}
 .cf-st{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cf-st.err{color:var(--accent)}
+/* voz (Irodori) */
+#vozDlg .box{padding:18px 20px;display:grid;gap:12px;width:min(640px,94vw)}
+#vozDlg h2{margin:0;font-size:18px}
+.vz-op{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--paper)}
+.vz-op:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.vz-op input{accent-color:var(--accent)}
+.vz-op .vz-n{font-weight:600}.vz-op .vz-d{font-size:12px;color:var(--muted)}
+.vz-op .sp{flex:1}
+.vz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px}
+.vz-h{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 -4px}
+.vz-st{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.vz-st.off{background:color-mix(in srgb,#ef8f00 14%,var(--paper))}
+/* escuta */
+.esc{width:min(820px,100%);display:grid;gap:14px;margin-bottom:16px;flex:none}
+.esc-tema{text-align:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.esc-cena{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.esc-ator{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--muted);width:84px;text-align:center}
+.esc-ator .av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--bg);border:3px solid var(--line);transition:transform .15s,border-color .15s}
+.esc-ator.fala .av{border-color:var(--accent);transform:scale(1.1);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
+.esc-ator.fala span{color:var(--ink);font-weight:600}
+.esc-onda{display:flex;align-items:center;justify-content:center;gap:4px;height:56px}
+.esc-onda i{width:5px;height:8px;border-radius:3px;background:var(--line);transition:height .12s}
+.esc-onda.on i{background:var(--accent);animation:onda .9s ease-in-out infinite}
+.esc-onda.n.on i{background:var(--muted)}
+@keyframes onda{0%,100%{height:8px}50%{height:46px}}
+.esc-onda i:nth-child(2n){animation-delay:.15s}.esc-onda i:nth-child(3n){animation-delay:.3s}.esc-onda i:nth-child(5n){animation-delay:.45s}
+.esc-estado{text-align:center;font-size:14px;color:var(--muted);min-height:20px}
+.esc-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px}
+.esc-ctrl select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.esc-ctrl label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.esc-perg{text-align:center;font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(20px,3vw,26px);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.esc-perg small{display:block;font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-top:4px}
+.esc-ops .qz-op:disabled{cursor:default}
+.esc-verif{display:grid;gap:14px}
+.esc-exp{background:var(--paper);border:1px solid var(--line);border-left:4px solid #43a047;border-radius:0 12px 12px 0;padding:10px 14px;font-size:14px;line-height:1.5}
+.esc-tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.esc-tool label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.esc-tr{display:grid;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px}
+.esc-tr.semfg rt{visibility:hidden}
+.esc-tr.sempt .pt{display:none}
+.esc-l{display:grid;grid-template-columns:30px 26px 1fr auto;gap:8px;align-items:start;padding:8px;border-radius:10px;border:1px solid transparent}
+.esc-l:hover{background:var(--bg)}
+.esc-l.atual{background:color-mix(in srgb,var(--accent) 9%,var(--paper));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.esc-l.chave{border-left:4px solid #43a047}
+.esc-l.arm{border-left:4px solid #ef8f00}
+.esc-q{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;margin-top:6px}
+.esc-q.M{background:#1e88e5}.esc-q.F{background:#d81b60}
+.esc-l .jp{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:clamp(18px,2.6vw,22px);line-height:2}
+.esc-l .jp rt{font-size:.5em;color:var(--muted)}
+.esc-l .jp mark{background:color-mix(in srgb,#ffb300 35%,transparent);color:inherit;border-radius:4px}
+.esc-l .pt{font-size:13px;color:var(--muted)}
+.esc-tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin:4px 6px 0 0}
+.esc-tag.k{background:color-mix(in srgb,#43a047 16%,var(--paper));color:#2e7d32}
+.esc-tag.a{background:color-mix(in srgb,#ef8f00 18%,var(--paper));color:#a85f00}
+.esc-ib{border:0;background:none;cursor:pointer;font-size:16px;padding:4px;border-radius:8px;color:var(--ink)}
+.esc-ib:hover{background:var(--bg)}
+.esc-sh{height:4px;border-radius:2px;background:var(--line);overflow:hidden;grid-column:3;display:none}
+.esc-l.sua-vez .esc-sh{display:block}
+.esc-sh i{display:block;height:100%;background:#43a047;width:0}
+.esc-dit{display:grid;gap:8px;background:var(--paper);border:1px dashed var(--muted);border-radius:12px;padding:10px 12px;grid-column:3/5}
+.esc-dit input{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:20px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.esc-dit .res{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:20px;line-height:1.6}
+.esc-dit .res .dc{color:#2e7d32}.esc-dit .res .dx{color:var(--accent);text-decoration:underline wavy}.esc-dit .res .df{color:var(--accent);opacity:.55;text-decoration:underline}
+.esc-dit .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.esc-l.ditando .esc-tx{filter:blur(7px);user-select:none}
+/* abas e estatísticas */
+.tabs label{padding:6px 12px;font-size:13px}
+.stats{padding:14px 16px 120px;display:grid;gap:14px;max-width:1280px;margin:0 auto}
+.st-filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.seg.mini label{padding:5px 10px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi-r{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi-v{font-size:28px;font-weight:700;line-height:1.2;margin-top:2px}
+.kpi-x{font-size:12px;color:var(--muted)}
+.kpi-x.up,.cr-v.up{color:#2e7d32}.kpi-x.down,.cr-v.down{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.pnl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start;min-width:0}
+.pnl-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pnl-h h3{margin:0;font-size:16px}.pnl-h .muted{font-size:12px}
+.sbar{height:10px;background:var(--stripe);border-radius:5px;overflow:hidden;min-width:60px}
+.sbar i{display:block;height:100%;background:var(--muted);border-radius:5px}
+.sbar.err i{background:var(--accent)}
+.rk{display:grid;gap:4px}
+.rk-r{display:grid;grid-template-columns:24px minmax(80px,170px) 1fr 64px 44px;gap:10px;align-items:center;padding:3px 4px;border-radius:8px}
+.rk-r.g{grid-template-columns:minmax(110px,200px) 1fr 64px 44px}
+.rk-r:hover{background:var(--bg)}
+.rk-n{color:var(--muted);font-size:12px;text-align:right}
+.rk-t{font-family:var(--topic-font),'Noto Sans JP',sans-serif;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-g{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-v{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.rk-p{font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:flex;gap:3px;overflow-x:auto}
+.heat-c{display:grid;grid-template-rows:repeat(7,14px);gap:3px}
+.hc{width:14px;height:14px;border-radius:3px;background:var(--stripe);display:inline-block}
+.hc.l1{background:#c8e6c9}.hc.l2{background:#81c784}.hc.l3{background:#43a047}.hc.l4{background:#1b5e20}.hc.fut{background:transparent}
+.heat-leg{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted)}
+.trend{display:grid;gap:6px;font-size:12px}
+.trend-b{display:flex;gap:6px;align-items:flex-end;height:70px}
+.tb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;position:relative}
+.tb i{display:block;width:100%;max-width:34px;background:#43a047;border-radius:4px 4px 0 0}
+.tb span{font-size:10px;color:var(--muted);position:absolute;top:-2px}
+.rd-seg{display:flex;gap:2px;height:34px;border-radius:9px;overflow:hidden}
+.rd-s{display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;min-width:70px;white-space:nowrap;padding:0 6px}
+.rd-s.firme{background:#2e7d32}.rd-s.esvaindo{background:#ef8f00}.rd-s.fraco{background:#c62828}
+.rd-prev{margin:0;font-size:14px}
+.rd-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.rd-b{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+.rd-b h4,.cs-p h4,.cs-plano h4{margin:0;font-size:14px}
+.rd-b p{margin:0;font-size:12px}
+.rd-chips{display:flex;flex-wrap:wrap;gap:5px}
+.rd-chips .chip{font-size:16px;cursor:default}
+.rd-bt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cr{display:grid;gap:3px}
+.cr-r{display:grid;grid-template-columns:minmax(120px,170px) 70px 1fr 90px 60px 60px;gap:10px;align-items:center;font-size:13px;padding:3px 4px;border-radius:8px}
+.cr-r:hover:not(.cab){background:var(--bg)}
+.cr-r.cab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cr-n{display:flex;align-items:center;gap:8px}
+.sw0{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.sw0.none{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px);border:1px solid var(--line)}
+.cr-v{text-align:right;font-variant-numeric:tabular-nums}
+.cs-meta{font-size:12px}
+.cs-diag{margin:0;font-size:15px;line-height:1.5}
+.cs-p{border-left:4px solid var(--accent);padding:6px 12px;display:grid;gap:6px;background:var(--bg);border-radius:0 10px 10px 0}
+.cs-p p{margin:0;font-size:14px}.cs-mot{color:var(--muted)}
+.cs-plano{display:grid;gap:4px}.cs-dia{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:14px}
+.cs-dica{margin:0;font-size:14px}
+body.em-stats #search,body.em-stats .grp,body.em-stats #hideBtn,body.em-stats #rehideBtn,body.em-stats #colorBtn{display:none}
+@media (max-width:560px){ .grid2{grid-template-columns:1fr} .cr-r{grid-template-columns:1fr 44px 46px 46px 40px;gap:6px;font-size:12px} .cr-r .sbar,.cr-r.cab span:nth-child(3){display:none} .rk-t{font-size:16px} .rk-r{grid-template-columns:20px 90px 1fr 52px 38px;gap:6px} }
 /* revisao */
 .quiz{width:min(780px,100%);display:grid;gap:12px;margin-bottom:16px;flex:none}
 .qz-tipo{justify-self:center;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 12px;border-radius:20px;background:var(--stripe)}
@@ -287,8 +416,13 @@ button.chip .spk{font-size:13px;opacity:.6}
 <body>
 <header class="bar">
   <div class="brand"><b>日本語</b>MEMO</div>
+  <div class="seg tabs" id="tabs">
+    <label><input type="radio" name="aba" value="lista" checked>📋 Lista</label>
+    <label><input type="radio" name="aba" value="stats">📊 Estatísticas</label>
+  </div>
   <button class="btn primary" id="addBtn">+ Novo item</button>
   <button class="btn" id="revBtn" disabled title="Marque itens na caixinha à esquerda">Revisar (0)</button>
+  <button class="btn" id="vozBtn" title="Escolher a voz da leitura em japonês (navegador ou Irodori-TTS)">🔊 Voz</button>
   <button class="btn" id="dkBtn" hidden title="O Claude cadastra as palavras que você marcou como desconhecidas nas revisões">✨ Cadastrar palavras novas</button>
   <button class="btn" id="hideBtn" title="Atalho: H">Esconder respostas</button>
   <button class="btn" id="rehideBtn" hidden>Esconder de novo</button>
@@ -306,6 +440,32 @@ button.chip .spk{font-size:13px;opacity:.6}
     <div class="empty" id="empty" hidden>Nenhum item ainda. Clique em <b>+ Novo item</b>.</div>
   </div>
 </main>
+
+<section class="stats" id="stats" hidden>
+  <div class="st-filtros">
+    <span class="muted">Período</span>
+    <div class="seg mini">
+      <label><input type="radio" name="stPer" value="7">7 dias</label>
+      <label><input type="radio" name="stPer" value="30" checked>30 dias</label>
+      <label><input type="radio" name="stPer" value="0">Tudo</label>
+    </div>
+    <span class="muted">Modo</span>
+    <select id="stModo"><option value="todos">Todos</option><option value="flash">Flashcards</option><option value="montar">Montar frases</option><option value="quiz">Múltipla escolha</option><option value="escuta">Escuta</option></select>
+    <button class="btn" id="stAtualizar" type="button">↻ Atualizar</button>
+    <span class="muted" id="stInfo"></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="pnl" id="pnlRadar"></div>
+  <div class="grid2">
+    <div class="pnl" id="pnlCons"></div>
+    <div class="pnl" id="pnlAtiv"></div>
+  </div>
+  <div class="grid2">
+    <div class="pnl" id="pnlRank"></div>
+    <div class="pnl" id="pnlGrupos"></div>
+  </div>
+  <div class="pnl" id="pnlCores"></div>
+</section>
 
 <div class="pop" id="pop" hidden></div>
 <div class="ctx" id="ctx" hidden></div>
@@ -333,6 +493,7 @@ button.chip .spk{font-size:13px;opacity:.6}
         <label><input type="radio" name="revModo" value="flash" checked>🎴 Flashcards</label>
         <label><input type="radio" name="revModo" value="montar">🧩 Montar frases</label>
         <label><input type="radio" name="revModo" value="quiz">❓ Múltipla escolha</label>
+        <label><input type="radio" name="revModo" value="escuta">🎧 Escuta</label>
       </div></div>
     <div class="f" id="revDifBox"><label>Dificuldade</label>
       <div class="seg">
@@ -347,11 +508,22 @@ button.chip .spk{font-size:13px;opacity:.6}
       </div></div>
     <div class="f" style="max-width:220px"><label for="revQtd" id="revQtdLbl">Quantidade de frases</label><input type="number" id="revQtd" min="1" max="40"></div>
     <div id="revSaved" hidden><button type="button" class="btn" id="revUseSaved"></button></div>
-    <div class="loading" id="revLoading" hidden><div class="spin"></div><span>Gerando frases… <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
+    <div class="loading" id="revLoading" hidden><div class="spin"></div><span>Gerando… <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
     <p class="err" id="revErr" hidden></p>
     <div class="foot"><span class="sp"></span>
       <button type="button" class="btn" id="revCancel">Cancelar</button>
       <button type="button" class="btn primary" id="revGo">Gerar frases novas</button></div>
+  </div>
+</dialog>
+
+<dialog id="vozDlg">
+  <div class="box">
+    <h2>🔊 Voz da leitura em japonês</h2>
+    <p class="muted">Usada nos botões 🔊 das revisões e nas peças do “Montar frases”. No modo 🎧 Escuta, os diálogos usam sempre um homem e uma mulher sorteados entre as vozes do Irodori (ou as do navegador, se ele não estiver instalado).</p>
+    <label class="vz-op"><input type="radio" name="vozSel" value="nav"><span><span class="vz-n">Voz do navegador</span><br><span class="vz-d" id="vozNavNome"></span></span></label>
+    <div class="vz-st" id="vozSt"></div>
+    <div id="vozLista"></div>
+    <div class="foot"><span class="sp"></span><button type="button" class="btn primary" id="vozOk">Pronto</button></div>
   </div>
 </dialog>
 
@@ -364,6 +536,40 @@ button.chip .spk{font-size:13px;opacity:.6}
   </div>
   <div class="bar2"><i id="stBar"></i></div>
   <div class="st-stage" id="stStage">
+    <div class="esc" id="esc" hidden>
+      <div class="esc-tema" id="escTema">🎧 Escuta</div>
+      <div class="esc-cena">
+        <div class="esc-ator" id="escAtM"><div class="av">👨</div><span id="escNomeM">男の人</span></div>
+        <div class="esc-onda" id="escOnda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="esc-ator" id="escAtF"><div class="av">👩</div><span id="escNomeF">女の人</span></div>
+      </div>
+      <div class="esc-estado" id="escEstado"></div>
+      <div class="esc-ctrl">
+        <button type="button" class="btn primary" id="escPlay">▶ Ouvir</button>
+        <button type="button" class="btn" id="escPular" title="Mostrar as alternativas sem esperar o fim do áudio">Alternativas →</button>
+        <select id="escVel" title="Velocidade da fala">
+          <option value="0.8">0,8× (devagar)</option><option value="0.9">0,9×</option><option value="1" selected>1× (normal)</option>
+          <option value="1.1">1,1×</option><option value="1.2">1,2× (rápido)</option></select>
+        <label title="Mostrar a pergunta escrita além de falada"><input type="checkbox" id="escPergChk"> pergunta escrita</label>
+        <span class="muted" id="escAud"></span>
+      </div>
+      <div class="esc-perg" id="escPerg" hidden></div>
+      <div class="qz-ops esc-ops" id="escOps"></div>
+      <div class="asm-msg" id="escMsg"></div>
+      <div class="esc-verif" id="escVerif" hidden>
+        <div class="esc-exp" id="escExp"></div>
+        <div class="esc-tool">
+          <b>Transcrição</b><span class="sp" style="flex:1"></span>
+          <label><input type="checkbox" id="escFg" checked> furigana</label>
+          <label><input type="checkbox" id="escPt" checked> tradução</label>
+          <button type="button" class="btn" id="escTudo" title="Ouvir o diálogo acompanhando o texto">▶ Ouvir lendo</button>
+          <button type="button" class="btn" id="escShadow" title="Cada fala toca e depois fica um tempo em silêncio para você repetir em voz alta">🗣 Shadowing</button>
+        </div>
+        <div class="esc-tr" id="escTr"></div>
+        <div class="st-itens" id="escItens"></div>
+        <div class="st-dom" id="escDom" hidden></div>
+      </div>
+    </div>
     <div class="quiz" id="quiz" hidden>
       <div class="qz-tipo" id="qzTipo"></div>
       <div class="qz-enun" id="qzEnun"></div>
@@ -950,7 +1156,7 @@ async function openReview(){
   $('#revInfo').textContent = `${its.length} ${its.length === 1 ? 'item selecionado' : 'itens selecionados'}:`;
   const box = $('#revItems'); box.textContent = '';
   its.forEach(it => box.append(el('span', 'chip', it.topico)));
-  $('#revQtd').value = Math.min(20, Math.max(5, its.length));
+  $('#revQtd').value = modoSel() === 'escuta' ? Math.min(5, Math.max(3, its.length)) : Math.min(20, Math.max(5, its.length));
   $('#revErr').hidden = true; $('#revSaved').hidden = true; revSaved = null; revBusy(false);
   $('#revGen').textContent = 'Verificando o gerador de frases…';
   revDlg.showModal();
@@ -962,13 +1168,14 @@ async function checarSalvas(){
   // flashcards e montagem usam as mesmas frases; a múltipla escolha tem as próprias questões
   $('#revSaved').hidden = true; revSaved = null;
   if(!revIds.length) return;
-  const quiz = modoSel() === 'quiz';
+  const tipo = tipoReq(), pedido = modoSel();
   try{
-    const r = await fetch('api/frases?ids=' + encodeURIComponent(revIds.join(',')) + (quiz ? '&tipo=quiz' : ''), { cache:'no-store' });
-    if(r.ok && (quiz ? 'quiz' : 'flash') === modoSel().replace('montar', 'flash')){
+    const r = await fetch('api/frases?ids=' + encodeURIComponent(revIds.join(',')) + (tipo ? '&tipo=' + tipo : ''), { cache:'no-store' });
+    if(r.ok && pedido === modoSel()){
       revSaved = await r.json();
-      $('#revUseSaved').textContent = quiz
+      $('#revUseSaved').textContent = tipo === 'quiz'
         ? `Responder questões já geradas (${revSaved.cards.length} questões, ${revSaved.criado})`
+        : tipo === 'escuta' ? `Ouvir diálogos já gerados (${revSaved.cards.length} diálogos, ${revSaved.criado})`
         : `Revisar frases já geradas (${revSaved.cards.length} frases, ${revSaved.criado})`;
       $('#revSaved').hidden = false;
     }
@@ -978,11 +1185,18 @@ $('#revBtn').onclick = openReview;
 $('#revCancel').onclick = () => { if(revAbort) revAbort.abort(); revBusy(false); revDlg.close(); };
 revDlg.addEventListener('close', () => { if(revAbort) revAbort.abort(); revBusy(false); });
 const modoSel = () => (document.querySelector('input[name=revModo]:checked') || {}).value || 'flash';
+const tipoReq = () => ['quiz', 'escuta'].includes(modoSel()) ? modoSel() : '';
 const difSel = () => (document.querySelector('input[name=revDif]:checked') || {}).value || 'normal';
 function modoTxt(){
   $('#revDifBox').hidden = modoSel() !== 'montar';
-  $('#revGo').textContent = modoSel() === 'quiz' ? 'Gerar questões novas' : 'Gerar frases novas';
-  $('#revQtdLbl').textContent = modoSel() === 'quiz' ? 'Quantidade de questões' : 'Quantidade de frases';
+  const m = modoSel();
+  $('#revGo').textContent = m === 'quiz' ? 'Gerar questões novas' : m === 'escuta' ? 'Gerar diálogos novos' : 'Gerar frases novas';
+  $('#revQtdLbl').textContent = m === 'quiz' ? 'Quantidade de questões' : m === 'escuta' ? 'Quantidade de diálogos (até 10)' : 'Quantidade de frases';
+  $('#revQtd').max = m === 'escuta' ? 10 : 40;
+  if(m === 'escuta' && +$('#revQtd').value > 10) $('#revQtd').value = 5;
+  if(m === 'escuta'){ $('#revModoTxt').textContent = 'Um homem e uma mulher conversam sobre algo do dia a dia usando 1 ou 2 dos tópicos selecionados (e alguns verdes). '
+    + 'Como na prova de escuta do JLPT, o diálogo faz zigue-zague para te enganar; depois você escolhe entre 4 alternativas. A transcrição só aparece na correção. '
+    + (iroPronto() ? 'Vozes: Irodori-TTS (um homem e uma mulher sorteados).' : 'Vozes: as do navegador (instale o Irodori-TTS para vozes naturais).'); return; }
   if(modoSel() === 'quiz'){ $('#revModoTxt').textContent = 'Perguntas com 4 opções: escolher a frase correta, achar a frase incorreta ou preencher o espaço. As opções diferem em detalhes mínimos dos tópicos selecionados.'; return; }
   $('#revModoTxt').textContent = modoSel() === 'montar'
     ? (difSel() === 'dificil'
@@ -1005,7 +1219,7 @@ $('#revGo').onclick = async () => {
   revAbort = new AbortController();
   try{
     const r = await fetch('api/frases', { method:'PUT', signal: revAbort.signal, headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ids: revIds, quantidade: +$('#revQtd').value || 10, gerador: gerSel(), tipo: modoSel() === 'quiz' ? 'quiz' : undefined }) });
+      body: JSON.stringify({ ids: revIds, quantidade: +$('#revQtd').value || 10, gerador: gerSel(), tipo: tipoReq() || undefined }) });
     const j = await r.json().catch(() => ({ erro: 'resposta inválida do servidor' }));
     if(!r.ok) throw new Error(j.erro || ('erro ' + r.status));
     revAbort = null; revDlg.close(); startStudy(j.cards, null, modoSel(), difSel());
@@ -1030,10 +1244,12 @@ function escolherVoz(){
   TTS.voz = vs[0] || null;
 }
 if(TTS.ok){ escolherVoz(); speechSynthesis.onvoiceschanged = escolherVoz; }
-function falarAgora(texto){
+function falarAgora(texto, soNav){
   // fala na hora, interrompendo o que estiver tocando (usado nas peças da montagem)
-  if(!TTS.ok) return;
   texto = String(texto || '').trim(); if(!texto || /^[っッー]+$/.test(texto)) return;
+  if(!soNav && usarIro()){ falarIrodori(texto, null); return; }
+  if(!TTS.ok) return;
+  pararFala();
   speechSynthesis.cancel();
   if(TTS.btn){ TTS.btn.classList.remove('falando'); TTS.btn = null; }
   if(!TTS.voz) escolherVoz();
@@ -1041,9 +1257,11 @@ function falarAgora(texto){
   u.lang = 'ja-JP'; if(TTS.voz) u.voice = TTS.voz; u.rate = 0.9;
   speechSynthesis.speak(u);
 }
-function falar(texto, btn){
-  if(!TTS.ok){ toast('Este navegador não tem leitura em voz alta.'); return; }
+function falar(texto, btn, soNav){
   texto = String(texto || '').trim(); if(!texto) return;
+  if(!soNav && usarIro()){ falarIrodori(texto, btn); return; }
+  if(!TTS.ok){ toast('Este navegador não tem leitura em voz alta.'); return; }
+  if(IRO.parar) IRO.parar();
   const mesmo = TTS.btn === btn && speechSynthesis.speaking;
   speechSynthesis.cancel();
   if(TTS.btn) TTS.btn.classList.remove('falando');
@@ -1059,6 +1277,116 @@ function falar(texto, btn){
   u.onend = u.onerror = () => { if(btn) btn.classList.remove('falando'); if(TTS.btn === btn) TTS.btn = null; };
   speechSynthesis.speak(u);
 }
+/* ---------- vozes do Irodori-TTS (opcional, roda no PC servidor) ---------- */
+const IRO = { st: null, audio: new Audio(), blobs: new Map(), tok: 0, parar: null, avisou: false };
+const vozPref = () => LS.get('voz', 'nav');
+const iroPronto = () => !!(IRO.st && IRO.st.instalado);
+const usarIro = () => vozPref() !== 'nav' && iroPronto();
+async function iroStatus(){
+  try{ IRO.st = await (await fetch('api/tts/status', { cache: 'no-store' })).json(); }catch{ IRO.st = null; }
+  return IRO.st;
+}
+async function iroBlob(texto, voz){
+  const k = voz + '|' + texto;
+  if(IRO.blobs.has(k)) return IRO.blobs.get(k);
+  const r = await fetch('api/tts?voz=' + encodeURIComponent(voz) + '&texto=' + encodeURIComponent(texto));
+  if(!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.erro || ('erro ' + r.status)); }
+  const url = URL.createObjectURL(await r.blob());
+  if(IRO.blobs.size > 400){ const [k0, u0] = IRO.blobs.entries().next().value; URL.revokeObjectURL(u0); IRO.blobs.delete(k0); }
+  IRO.blobs.set(k, url);
+  return url;
+}
+function pregerar(falas){
+  if(!iroPronto() || !falas.length) return;
+  fetch('api/tts/pregerar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ falas }) }).catch(() => {});
+}
+// toca um áudio; resolve com a duração (s) quando termina, rejeita com 'parado' se for interrompido
+function tocarUrl(url, vel = 1){
+  return new Promise((ok, falha) => {
+    const a = IRO.audio;
+    if(IRO.parar) IRO.parar();
+    IRO.parar = () => { IRO.parar = null; a.onended = a.onerror = null; a.pause(); falha(new Error('parado')); };
+    a.onended = () => { IRO.parar = null; ok(a.duration / vel || 1); };
+    a.onerror = () => { IRO.parar = null; falha(new Error('não consegui tocar o áudio')); };
+    a.src = url; a.playbackRate = vel; a.preservesPitch = true;
+    a.play().catch(e => { if(IRO.parar){ IRO.parar = null; falha(e); } });
+  });
+}
+function pararFala(){
+  IRO.tok++;
+  if(IRO.parar) IRO.parar();
+  if(TTS.ok) speechSynthesis.cancel();
+  if(TTS.btn){ TTS.btn.classList.remove('falando'); TTS.btn = null; }
+}
+async function falarIrodori(texto, btn){
+  const mesmo = btn && TTS.btn === btn;
+  pararFala();
+  if(mesmo) return;                                    // segundo clique para a leitura
+  if(btn){ TTS.btn = btn; btn.classList.add('falando'); }
+  const tok = IRO.tok;
+  try{
+    const url = await iroBlob(texto, vozPref());
+    if(tok !== IRO.tok) return;
+    await tocarUrl(url);
+  }catch(e){
+    if(tok !== IRO.tok || e.message === 'parado') return;
+    if(!IRO.avisou){ IRO.avisou = true; toast('O Irodori não respondeu (' + String(e.message).slice(0, 90) + '). Usando a voz do navegador.'); }
+    if(btn){ btn.classList.remove('falando'); TTS.btn = null; }
+    falar(texto, btn, true);
+    return;
+  }finally{
+    if(btn && TTS.btn === btn && tok === IRO.tok){ btn.classList.remove('falando'); TTS.btn = null; }
+  }
+}
+
+/* janela de escolha da voz */
+const vozDlg = $('#vozDlg');
+function renderVoz(){
+  $('#vozNavNome').textContent = TTS.voz ? TTS.voz.name : 'nenhuma voz japonesa encontrada neste aparelho';
+  const st = IRO.st, box = $('#vozSt'), lista = $('#vozLista');
+  lista.textContent = '';
+  box.className = 'vz-st';
+  if(!st){ box.textContent = 'Não consegui consultar o servidor.'; box.classList.add('off'); }
+  else if(!st.instalado){
+    box.classList.add('off');
+    box.textContent = 'O Irodori-TTS (vozes japonesas muito mais naturais, geradas por IA no seu PC) não está instalado no PC servidor. '
+      + 'Para instalar, rode instalar_irodori.bat na pasta do Nihongo MEMO (precisa de placa de vídeo NVIDIA; baixa cerca de 10 GB).';
+  } else {
+    box.textContent = `Irodori-TTS v5 instalado · ${st.gpu ? st.gpu : 'sem placa de vídeo (muito lento)'} · `
+      + (st.rodando ? (st.carregado ? 'modelo carregado' : 'carregando o modelo…') : 'liga na primeira fala (a primeira demora alguns segundos)')
+      + (st.erro ? ` · último erro: ${st.erro.slice(0, 120)}` : '');
+    const grupos = [['M', 'Vozes masculinas'], ['F', 'Vozes femininas'], ['N', 'Narração']];
+    for(const [sx, tit] of grupos){
+      lista.append(el('div', 'vz-h', tit));
+      const g = el('div', 'vz-grid');
+      st.vozes.filter(v => v.sexo === sx).forEach(v => {
+        const l = el('label', 'vz-op');
+        const r = el('input'); r.type = 'radio'; r.name = 'vozSel'; r.value = v.id;
+        const tx = el('span'); tx.append(el('span', 'vz-n', v.nome), el('br'), el('span', 'vz-d', v.descricao));
+        const b = el('button', 'esc-ib', '▶'); b.type = 'button'; b.title = v.pronta ? 'Ouvir uma amostra' : 'Voz ainda não criada';
+        b.disabled = !v.pronta;
+        b.onclick = e => { e.preventDefault(); pararFala(); tocarUrl('api/tts/amostra?voz=' + v.id).catch(() => {}); };
+        l.append(r, tx, el('span', 'sp'), b);
+        g.append(l);
+      });
+      lista.append(g);
+    }
+  }
+  const atual = st && st.instalado ? vozPref() : 'nav';
+  document.querySelectorAll('input[name=vozSel]').forEach(r => {
+    r.checked = r.value === atual;
+    r.onchange = () => { LS.set('voz', r.value); IRO.avisou = false; pintarVozBtn(); };
+  });
+}
+function pintarVozBtn(){
+  const v = usarIro() && IRO.st.vozes.find(x => x.id === vozPref());
+  $('#vozBtn').textContent = v ? `🔊 ${v.nome}` : '🔊 Voz';
+}
+$('#vozBtn').onclick = async () => { renderVoz(); vozDlg.showModal(); await iroStatus(); renderVoz(); };
+$('#vozOk').onclick = () => { pararFala(); vozDlg.close(); };
+vozDlg.addEventListener('close', pararFala);
+iroStatus().then(pintarVozBtn);
+
 const temKanji = t => /[一-鿿々]/.test(t);
 const soKana = t => /^[぀-ヿー〜～・、\s/／]+$/.test(t);
 function textoTopico(it, topico){
@@ -1449,7 +1777,7 @@ function startStudy(cards, order, modo, dif){
   $('#study').hidden = false; document.body.style.overflow = 'hidden';
   showCard();
 }
-function closeStudy(){ if(TTS.ok) speechSynthesis.cancel(); limparSel(); $('#study').hidden = true; document.body.style.overflow = ''; }
+function closeStudy(){ escParar(); pararFala(); limparSel(); $('#study').hidden = true; document.body.style.overflow = ''; }
 function marcarFrase(target, frase, termos){
   target.textContent = '';
   const on = new Array(frase.length).fill(false);
@@ -1470,10 +1798,11 @@ function marcarFrase(target, frase, termos){
   }
 }
 function showCard(){
-  if(TTS.ok) speechSynthesis.cancel();
+  escParar(); pararFala();
   const done = study.pos >= study.order.length;
   card.hidden = done; $('#stEnd').hidden = !done;
-  const montar = study.modo === 'montar', quiz = study.modo === 'quiz';
+  const montar = study.modo === 'montar', quiz = study.modo === 'quiz', escuta = study.modo === 'escuta';
+  $('#esc').hidden = done || !escuta;
   ['stPrev','stLeit','stFlip','stNext','stWrong','stRight','stCheck','stClear','stReveal'].forEach(id => $('#' + id).hidden = done);
   $('#asm').hidden = done || !montar;
   $('#quiz').hidden = done || !quiz;
@@ -1512,26 +1841,27 @@ function showCard(){
     dom.append('✓ Tópicos que você já domina nesta frase:');
     doms.forEach(({ d, it }) => { const ch = el('button', 'chip'); ch.type = 'button'; ch.dataset.tts = textoTopico(it, it ? it.topico : d.topico); ch.title = (it && it.significado) || 'Ouvir'; ch.textContent = it ? it.topico : d.topico; dom.append(ch); });
   }
-  $('#stLeit').hidden = montar || quiz; $('#stFlip').hidden = montar || quiz; $('#stWrong').hidden = true; $('#stRight').hidden = true;
+  $('#stLeit').hidden = montar || quiz || escuta; $('#stFlip').hidden = montar || quiz || escuta; $('#stWrong').hidden = true; $('#stRight').hidden = true;
   ['stCheck','stClear','stReveal'].forEach(id => $('#' + id).hidden = !montar);
   renderConf();
   $('#stPrev').disabled = study.pos === 0;
   if(montar){ card.hidden = true; asmStart(c); }
   if(quiz){ card.hidden = true; quizStart(c); }
+  if(escuta){ card.hidden = true; escStart(c); }
 }
 function flip(){
-  if(study.pos >= study.order.length || study.modo === 'montar' || study.modo === 'quiz') return;
+  if(study.pos >= study.order.length || study.modo === 'montar' || study.modo === 'quiz' || study.modo === 'escuta') return;
   study.flipped = !study.flipped; card.classList.toggle('flipped', study.flipped);
   $('#stFlip').hidden = study.flipped; $('#stLeit').hidden = study.flipped;
   $('#stWrong').hidden = !study.flipped; $('#stRight').hidden = !study.flipped;
 }
-function judge(ok){ study.res[study.order[study.pos]] = ok; study.pos++; showCard(); }
+function judge(ok){ study.res[study.order[study.pos]] = ok; registrarResp(study.atual, ok); study.pos++; showCard(); }
 function showEnd(){
   const vals = study.order.map(i => study.res[i]), certo = vals.filter(v => v === true).length;
   const erradas = study.order.filter(i => study.res[i] === false);
   $('#stProg').textContent = 'Fim';
   const e = $('#stEnd'); e.textContent = '';
-  e.append(el('div', 'big', `${certo} / ${study.order.length}`), el('div', 'muted', study.modo === 'quiz' ? 'questões que você acertou' : 'frases que você acertou'));
+  e.append(el('div', 'big', `${certo} / ${study.order.length}`), el('div', 'muted', study.modo === 'quiz' ? 'questões que você acertou' : study.modo === 'escuta' ? 'diálogos que você entendeu' : 'frases que você acertou'));
   const bts = el('div', 'st-bot');
   if(erradas.length){ const b = el('button', 'btn primary', `Revisar as que errei (${erradas.length})`); b.onclick = () => startStudy(study.cards, shuffle(erradas.slice())); bts.append(b); }
   const r = el('button', 'btn', 'Recomeçar'); r.onclick = () => startStudy(study.cards); bts.append(r);
@@ -1559,6 +1889,14 @@ function studyKey(e){
   if(e.key === 'Escape'){ if(!cfPop.hidden){ limparSel(); return; } closeStudy(); return; }
   // Enter/espaço num botão focado já acionam o próprio botão: não processar duas vezes
   if((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON' && !e.target.hidden && e.target.offsetParent) return;
+  if(study.modo === 'escuta' && study.pos < study.order.length){
+    if(/^[1-4]$/.test(e.key) && esc.fase === 'responder'){ e.preventDefault(); escResponder(+e.key - 1); }
+    else if(e.key === ' '){ e.preventDefault(); $('#escPlay').click(); }
+    else if(e.key === 'Enter' && esc.fase === 'verif'){ e.preventDefault(); study.pos++; showCard(); }
+    else if(e.key === 'ArrowRight'){ study.pos++; showCard(); }
+    else if(e.key === 'ArrowLeft' && study.pos > 0){ study.pos--; showCard(); }
+    return;
+  }
   if(study.modo === 'quiz' && study.pos < study.order.length){
     if(/^[1-4]$/.test(e.key) && !qz.respondida){ e.preventDefault(); quizResponder(+e.key - 1); }
     else if(e.key === 'Enter' && qz.respondida){ e.preventDefault(); study.pos++; showCard(); }
@@ -1628,12 +1966,361 @@ function quizResponder(pos){
   qz.respondida = true; qz.escolha = pos;
   const acertou = pos === qz.certa;
   study.res[study.order[study.pos]] = acertou;
+  registrarResp(c, acertou);
   if(c.tipo === 'lacuna') pintarLacuna(c, c.opcoes[c.resposta]);
   quizRender(c);
   const m = $('#qzMsg'); m.className = 'asm-msg ' + (acertou ? 'ok' : 'err');
   m.textContent = acertou ? '✓ Acertou!' : '✗ Não foi dessa vez. Veja a explicação de cada opção.';
   card.hidden = false; card.classList.add('flipped');            // verso: a frase correta com leitura, tradução e tópicos
   $('#stNext').classList.add('primary');
+}
+
+/* ---------- revisão: escuta (diálogos no estilo do JLPT 聴解) ---------- */
+const esc = { c: null, segs: [], tok: 0, fase: '', aud: 0, ordem: [0, 1, 2, 3], certa: 0, escolha: -1, iro: false, falhouIro: false, prontos: false };
+const escVel = () => +$('#escVel').value || 1;
+$('#escVel').value = String(LS.get('escVel', '1'));
+$('#escVel').onchange = () => { LS.set('escVel', $('#escVel').value); IRO.audio.playbackRate = escVel(); };
+$('#escPergChk').checked = LS.get('escPerg', false);
+$('#escPergChk').onchange = () => { LS.set('escPerg', $('#escPergChk').checked); escPintarPerg(); };
+$('#escFg').checked = LS.get('escFg', true);
+$('#escPt').checked = LS.get('escPt', true);
+const escTr = $('#escTr');
+function escPintarTr(){ escTr.classList.toggle('semfg', !$('#escFg').checked); escTr.classList.toggle('sempt', !$('#escPt').checked); }
+$('#escFg').onchange = () => { LS.set('escFg', $('#escFg').checked); escPintarTr(); };
+$('#escPt').onchange = () => { LS.set('escPt', $('#escPt').checked); escPintarTr(); };
+escPintarTr();
+
+const falaTTS = f => (/[0-9０-９]/.test(f.texto) && f.leitura) ? f.leitura : f.texto;
+function segmentosDe(c){
+  const v = c.vozes || { M: 'm1', F: 'f1', N: 'n1' };
+  const sit = c.situacao + (/[。？！?!]$/.test(c.situacao) ? '' : '。');
+  const s = [{ quem: 'N', voz: v.N, texto: sit + c.pergunta, papel: 'intro' }];
+  c.falas.forEach((f, i) => s.push({ quem: f.quem, voz: v[f.quem], texto: falaTTS(f), fala: i }));
+  s.push({ quem: 'N', voz: v.N, texto: c.pergunta, papel: 'fim' });
+  return s;
+}
+function escNomes(c){
+  const vs = (IRO.st && IRO.st.vozes) || [];
+  const nome = id => (vs.find(x => x.id === id) || {}).nome;
+  const iro = esc.iro && c.vozes;
+  $('#escNomeM').textContent = iro && nome(c.vozes.M) ? `男の人 · ${nome(c.vozes.M)}` : '男の人';
+  $('#escNomeF').textContent = iro && nome(c.vozes.F) ? `女の人 · ${nome(c.vozes.F)}` : '女の人';
+}
+
+/* vozes do navegador para quando o Irodori não está instalado */
+function vozesNav(){
+  const vs = TTS.ok ? speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)) : [];
+  const masc = vs.filter(v => /Ichiro|Keita|Otoya|Daichi|Naoki|Hattori|male|男/i.test(v.name) && !/female/i.test(v.name));
+  const fem = vs.filter(v => !masc.includes(v));
+  return { masc, fem, todas: vs };
+}
+function falarNavSeg(s, vel, tok){
+  return new Promise((ok, falha) => {
+    if(!TTS.ok){ falha(new Error('sem voz')); return; }
+    const { masc, fem } = vozesNav();
+    const u = new SpeechSynthesisUtterance(s.texto);
+    u.lang = 'ja-JP';
+    if(s.quem === 'M'){ u.voice = masc[0] || TTS.voz || fem[0]; u.pitch = masc[0] ? 1 : 0.6; }
+    else if(s.quem === 'F'){ u.voice = (TTS.voz && fem.includes(TTS.voz) ? TTS.voz : fem[0]) || TTS.voz; u.pitch = 1.1; }
+    else { u.voice = TTS.voz; u.pitch = 1; }
+    u.rate = 0.95 * vel;
+    const t0 = Date.now();
+    u.onend = () => tok === esc.tok ? ok((Date.now() - t0) / 1000) : falha(new Error('parado'));
+    u.onerror = () => falha(new Error('parado'));
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  });
+}
+function tocarSeg(s, tok){
+  if(esc.iro && s.url) return tocarUrl(s.url, escVel());
+  return falarNavSeg(s, escVel(), tok);
+}
+const espera = (ms, tok) => new Promise((ok, falha) => setTimeout(() => tok === esc.tok ? ok() : falha(new Error('parado')), ms));
+function escEstado(t){ $('#escEstado').textContent = t; }
+function escAcender(s, on){
+  $('#escAtM').classList.toggle('fala', on && s.quem === 'M');
+  $('#escAtF').classList.toggle('fala', on && s.quem === 'F');
+  const onda = $('#escOnda'); onda.classList.toggle('on', on); onda.classList.toggle('n', on && s.quem === 'N');
+  escTr.querySelectorAll('.esc-l.atual').forEach(l => l.classList.remove('atual'));
+  if(on && s.fala != null && esc.fase === 'verif'){
+    const l = escTr.querySelector(`.esc-l[data-i="${s.fala}"]`);
+    if(l){ l.classList.add('atual'); l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }
+}
+function escParar(){
+  esc.tok++;
+  pararFala();
+  escAcender({}, false);
+  escTr.querySelectorAll('.sua-vez').forEach(l => l.classList.remove('sua-vez'));
+  escPintarBotao(false);
+}
+function escPintarBotao(tocando){
+  const b = $('#escPlay');
+  b.textContent = tocando ? '⏸ Parar' : (esc.aud ? '↺ Ouvir de novo' : '▶ Ouvir');
+  $('#escAud').textContent = esc.aud ? `audições: ${esc.aud}` : '';
+  $('#escPular').hidden = esc.fase !== 'ouvindo' && esc.fase !== 'pronto';
+}
+function escPintarPerg(){
+  const c = esc.c; if(!c) return;
+  const p = $('#escPerg');
+  const mostrar = esc.fase === 'verif' || (esc.fase === 'responder' && $('#escPergChk').checked);
+  p.hidden = !mostrar; p.textContent = '';
+  if(mostrar){ p.append(c.pergunta); if(esc.fase === 'verif' && c.pergunta_pt) p.append(el('small', '', c.pergunta_pt)); }
+}
+
+/* prepara os áudios (Irodori) de todas as falas, mostrando o progresso */
+async function escPreparar(tok){
+  if(!esc.iro){ esc.prontos = true; return; }
+  let n = 0;
+  for(const s of esc.segs){
+    if(tok !== esc.tok) throw new Error('parado');
+    escEstado(`Preparando as vozes… ${n}/${esc.segs.length}` + (n === 0 && !(IRO.st && IRO.st.carregado) ? ' (a primeira vez liga o Irodori e demora um pouco)' : ''));
+    try{ s.url = await iroBlob(s.texto, s.voz); }
+    catch(e){
+      esc.iro = false; esc.falhouIro = true; escNomes(esc.c);
+      toast('O Irodori falhou (' + String(e.message).slice(0, 90) + '). Usando as vozes do navegador.');
+      break;
+    }
+    n++;
+  }
+  esc.prontos = true;
+  iroStatus();
+}
+async function escTocar(opts = {}){
+  // opts.dialogo: só as falas (sem o narrador) · opts.shadow: pausa para repetir · opts.fala: só uma fala
+  escParar();
+  const tok = ++esc.tok;
+  const contar = !opts.dialogo && opts.fala == null;
+  escPintarBotao(true);
+  try{
+    if(!esc.prontos){ await escPreparar(tok); }
+    if(contar){ esc.aud++; escPintarBotao(true); }
+    if(esc.fase === 'pronto') esc.fase = 'ouvindo';
+    escEstado(opts.shadow ? '🗣 Repita cada fala em voz alta no silêncio depois dela' : (esc.fase === 'ouvindo' ? '🎧 Ouça com atenção…' : ''));
+    const segs = opts.fala != null ? esc.segs.filter(s => s.fala === opts.fala) : opts.dialogo ? esc.segs.filter(s => s.fala != null) : esc.segs;
+    for(const s of segs){
+      if(tok !== esc.tok) return;
+      escAcender(s, true);
+      const dur = await tocarSeg(s, tok);
+      escAcender(s, false);
+      if(opts.shadow){
+        const l = escTr.querySelector(`.esc-l[data-i="${s.fala}"]`);
+        const ms = Math.max(1200, dur * 1000 * 1.15 + 400);
+        if(l){ l.classList.add('sua-vez'); const i = l.querySelector('.esc-sh i'); i.style.transition = 'none'; i.style.width = '0'; void i.offsetWidth; i.style.transition = `width ${ms}ms linear`; i.style.width = '100%'; }
+        await espera(ms, tok);
+        if(l) l.classList.remove('sua-vez');
+      } else {
+        await espera(s.papel === 'intro' ? 900 : s.fala != null && segs[segs.indexOf(s) + 1] && segs[segs.indexOf(s) + 1].papel === 'fim' ? 900 : 280, tok);
+      }
+    }
+    if(tok !== esc.tok) return;
+    if(esc.fase === 'ouvindo'){ escMostrarOpcoes(); }
+    else escEstado(esc.fase === 'verif' ? '' : 'Escolha a alternativa (teclas 1 a 4).');
+  }catch(e){
+    if(e.message !== 'parado' && tok === esc.tok){
+      if(e.name === 'NotAllowedError'){ escEstado('Toque em ▶ Ouvir para começar.'); esc.aud = Math.max(0, esc.aud - 1); }
+      else escEstado('Não consegui tocar o áudio: ' + e.message);
+    }
+  }finally{
+    if(tok === esc.tok){ escAcender({}, false); escPintarBotao(false); }
+  }
+}
+$('#escPlay').onclick = () => {
+  if($('#escPlay').textContent.startsWith('⏸')){ escParar(); if(esc.fase === 'ouvindo') escEstado('Pausado. Toque em ↺ para ouvir desde o começo.'); return; }
+  escTocar();
+};
+$('#escPular').onclick = () => { escParar(); escMostrarOpcoes(); };
+
+function escMostrarOpcoes(){
+  if(esc.fase === 'verif') return;
+  esc.fase = 'responder';
+  escEstado('Escolha a alternativa (teclas 1 a 4).');
+  escPintarPerg(); escRenderOps(); escPintarBotao(false);
+}
+function escRenderOps(){
+  const c = esc.c, box = $('#escOps'); box.textContent = '';
+  if(esc.fase === 'pronto' || esc.fase === 'ouvindo') return;
+  esc.ordem.forEach((orig, pos) => {
+    const b = el('button', 'qz-op curta'); b.type = 'button';
+    b.append(el('span', 'qz-n', String(pos + 1)), el('span', 'qz-t', c.opcoes[orig]));
+    if(esc.fase === 'verif'){
+      const certa = pos === esc.certa, minha = pos === esc.escolha;
+      b.classList.add(certa ? 'ok' : (minha ? 'bad' : 'neutra'));
+      const ex = el('div', 'qz-ex');
+      ex.append(el('b', '', (certa ? '✓ ' : '✗ ') + (c.opcoes_pt[orig] || '') + (minha ? ' (sua resposta)' : '')));
+      const arm = c.armadilhas.filter(a => a.opcao === orig);
+      if(arm.length) ex.append(' — ⚠ ' + arm.map(a => a.explicacao).filter(Boolean).join(' '));
+      b.append(ex);
+      b.title = 'Ouvir';
+      b.onclick = () => falarAgora(c.opcoes[orig]);
+    } else b.onclick = () => escResponder(pos);
+    box.append(b);
+  });
+}
+function escResponder(pos){
+  const c = esc.c; if(!c || esc.fase !== 'responder') return;
+  escParar();
+  esc.escolha = pos; esc.fase = 'verif';
+  const acertou = pos === esc.certa;
+  study.res[study.order[study.pos]] = acertou;
+  registrarResp(c, acertou);
+  const m = $('#escMsg'); m.className = 'asm-msg ' + (acertou ? 'ok' : 'err');
+  m.textContent = acertou
+    ? (esc.aud <= 1 ? '✓ Acertou ouvindo uma vez só! 🎯' : `✓ Acertou (com ${esc.aud} audições).`)
+    : '✗ Não foi dessa vez. Leia a transcrição: as falas com 🔑 decidem a resposta e as com ⚠ eram as pegadinhas.';
+  escRenderOps(); escPintarPerg(); escEstado('');
+  $('#escExp').textContent = c.explicacao || '';
+  $('#escExp').hidden = !c.explicacao;
+  $('#escVerif').hidden = false;
+  escTranscricao(c);
+  escItens(c);
+  $('#stNext').classList.add('primary');
+  escPintarBotao(false);
+}
+
+/* transcrição com furigana, falas-chave e pegadinhas */
+function rubyEm(target, texto, leitura, termos){
+  const chars = [...texto], on = new Array(chars.length).fill(false);
+  for(const t of new Set(termos.filter(Boolean))){
+    const tc = [...t];
+    for(let i = 0; i + tc.length <= chars.length; i++) if(chars.slice(i, i + tc.length).join('') === t) for(let k = i; k < i + tc.length; k++) on[k] = true;
+  }
+  let us = null;
+  try{ us = leitura ? FG.unidades(texto, leitura, KD.porK) : null; }catch{ us = null; }
+  if(!us || !us.length) us = chars.map((_, i) => ({ ini: i, fim: i + 1, leitura: '' }));
+  let mark = null;
+  for(const u of us){
+    const txt = chars.slice(u.ini, u.fim).join('');
+    let nodo;
+    if(KJ.test(txt) && u.leitura){ nodo = el('ruby'); nodo.append(txt, el('rt', '', u.leitura)); }
+    else nodo = document.createTextNode(txt);
+    if(on[u.ini]){ if(!mark){ mark = el('mark'); target.append(mark); } mark.append(nodo); }
+    else { mark = null; target.append(nodo); }
+  }
+}
+async function escTranscricao(c){
+  await carregarDic().catch(() => {});
+  if(esc.c !== c) return;
+  escTr.textContent = '';
+  const termos = c.itens.map(u => u.na_frase);
+  const pos1 = orig => esc.ordem.indexOf(orig) + 1;
+  c.falas.forEach((f, i) => {
+    const l = el('div', 'esc-l ' + f.quem); l.dataset.i = i;
+    const arm = c.armadilhas.filter(a => a.fala === i);
+    if(c.chave.includes(i)) l.classList.add('chave');
+    else if(arm.length) l.classList.add('arm');
+    const play = el('button', 'esc-ib', '▶'); play.type = 'button'; play.title = 'Ouvir esta fala';
+    play.onclick = () => escTocar({ fala: i });
+    const q = el('span', 'esc-q ' + f.quem, f.quem === 'M' ? '男' : '女');
+    const tx = el('div', 'esc-tx');
+    const jp = el('div', 'jp'); rubyEm(jp, f.texto, f.leitura, termos);
+    tx.append(jp, el('div', 'pt', f.traducao));
+    if(c.chave.includes(i)) tx.append(el('span', 'esc-tag k', '🔑 aqui está a resposta'));
+    arm.forEach(a => {
+      tx.append(el('span', 'esc-tag a', '⚠ pegadinha' + (a.opcao >= 0 ? ` → alternativa ${pos1(a.opcao)}` : '')));
+      if(a.explicacao) tx.append(el('div', 'muted', a.explicacao));
+    });
+    const dit = el('button', 'esc-ib', '✍'); dit.type = 'button'; dit.title = 'Ditado: ouça e escreva esta fala';
+    dit.onclick = () => escDitado(i, l);
+    const sh = el('div', 'esc-sh'); sh.append(el('i'));
+    l.append(play, q, tx, dit, sh);
+    escTr.append(l);
+  });
+  escPintarTr();
+}
+function escItens(c){
+  const box = $('#escItens'); box.textContent = '';
+  for(const u of c.itens){
+    const it = findItem(u.id), d = el('div', 'st-it');
+    const top = it ? it.topico : u.topico;
+    const ch = el('button', 'chip'); ch.type = 'button'; ch.title = 'Ouvir'; ch.dataset.tts = textoTopico(it, top);
+    ch.append(el('span', '', top), el('span', 'spk', '🔊'));
+    const f = el('div', 'forma');
+    if(u.na_frase && u.na_frase !== top){ f.append('no diálogo: '); const nb = el('b', '', u.na_frase); nb.dataset.tts = u.na_frase; f.append(nb); }
+    if(it && it.significado) f.append((f.childNodes.length ? ' · ' : '') + it.significado);
+    if(it && it.estrutura) f.append(' · ' + it.estrutura);
+    d.append(ch, f, el('div', 'fn', u.funcao));
+    box.append(d);
+  }
+  const dom = $('#escDom'); dom.textContent = '';
+  const doms = (c.dominados || []).map(d => ({ d, it: findItem(d.id) })).filter(x => x.d.topico || x.it);
+  dom.hidden = !doms.length;
+  if(doms.length){
+    dom.append('✓ Tópicos que você já domina neste diálogo:');
+    doms.forEach(({ d, it }) => { const ch = el('button', 'chip'); ch.type = 'button'; ch.dataset.tts = textoTopico(it, it ? it.topico : d.topico); ch.textContent = it ? it.topico : d.topico; dom.append(ch); });
+  }
+}
+$('#escVerif').addEventListener('click', e => {
+  const t = e.target.closest('[data-tts]');
+  if(t){ falar(t.dataset.tts, t.closest('button') || t); }
+});
+$('#escTudo').onclick = () => escTocar({ dialogo: true });
+$('#escShadow').onclick = () => escTocar({ dialogo: true, shadow: true });
+
+/* ditado: ouvir uma fala e escrever o que entendeu */
+const kataHira = s => String(s || '').replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const limpaDit = s => kataHira(s).normalize('NFKC').replace(/[。、．，！？!?,.「」『』…・\s　〜～]/g, '');
+function compararDitado(digitado, f){
+  let d = String(digitado || '').trim();
+  if(/^[a-z\s'\-]+$/i.test(d) && typeof romajiParaKana === 'function') d = romajiParaKana(d.toLowerCase());
+  const comKanji = KJ.test(d);
+  const alvo = [...limpaDit(comKanji ? f.texto : (f.leitura || f.texto))], dig = [...limpaDit(d)];
+  // maior subsequência comum para marcar o que acertou, o que faltou e o que sobrou
+  const n = alvo.length, m = dig.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--) L[i][j] = alvo[i] === dig[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while(i < n || j < m){
+    if(i < n && j < m && alvo[i] === dig[j]){ out.push(['c', alvo[i]]); i++; j++; }
+    else if(j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])){ out.push(['x', dig[j]]); j++; }
+    else { out.push(['f', alvo[i]]); i++; }
+  }
+  const nota = Math.round(100 * L[0][0] / Math.max(n, m, 1));
+  return { out, nota };
+}
+function escDitado(i, linha){
+  escTr.querySelectorAll('.esc-dit').forEach(x => x.remove());
+  escTr.querySelectorAll('.ditando').forEach(x => x.classList.remove('ditando'));
+  const f = esc.c.falas[i];
+  linha.classList.add('ditando');
+  const box = el('div', 'esc-dit');
+  box.append(el('div', 'muted', 'Ouça e escreva a fala (em kana, com kanji ou em romaji). O texto fica borrado até você conferir.'));
+  const inp = el('input'); inp.type = 'text'; inp.lang = 'ja'; inp.placeholder = 'escreva o que ouviu…'; inp.autocomplete = 'off';
+  const res = el('div', 'res');
+  const bt = (t, fn, cls) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
+  const conferir = () => {
+    const r = compararDitado(inp.value, f);
+    res.textContent = '';
+    r.out.forEach(([k, ch]) => res.append(el('span', 'd' + k, ch)));
+    res.append(el('div', 'muted', `${r.nota}% · verde = acertou · sublinhado claro = faltou · ondulado = escreveu a mais ou diferente`));
+    linha.classList.remove('ditando');
+  };
+  inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); conferir(); } };
+  const lin = el('div', 'linha');
+  lin.append(bt('▶ Ouvir', () => escTocar({ fala: i })), bt('🐢 Devagar', async () => {
+    const v = $('#escVel').value; $('#escVel').value = '0.8'; await escTocar({ fala: i }); $('#escVel').value = v;
+  }), bt('Conferir', conferir, 'primary'), bt('Fechar', () => { box.remove(); linha.classList.remove('ditando'); }));
+  box.append(inp, lin, res);
+  linha.append(box);
+  inp.focus();
+  escTocar({ fala: i });
+}
+
+function escStart(c){
+  escParar();
+  esc.c = c; esc.fase = 'pronto'; esc.aud = 0; esc.escolha = -1; esc.prontos = false;
+  esc.ordem = shuffle([0, 1, 2, 3]); esc.certa = esc.ordem.indexOf(c.resposta);
+  esc.iro = iroPronto() && !esc.falhouIro;
+  esc.segs = segmentosDe(c);
+  escNomes(c);
+  $('#escTema').textContent = '🎧 ' + (c.tema || 'Escuta');
+  $('#escOps').textContent = ''; $('#escMsg').textContent = ''; $('#escMsg').className = 'asm-msg';
+  $('#escVerif').hidden = true; escTr.textContent = '';
+  escPintarPerg(); escPintarBotao(false);
+  if(!esc.iro && !TTS.ok){ escEstado('Este navegador não tem voz em japonês e o Irodori não está instalado.'); return; }
+  // adianta as vozes das próximas questões no servidor
+  const prox = [1, 2].map(k => study.cards[study.order[study.pos + k]]).filter(Boolean);
+  if(esc.iro) pregerar(prox.flatMap(segmentosDe).map(s => ({ texto: s.texto, voz: s.voz })));
+  escTocar();
 }
 
 /* ---------- revisão: montar frases ---------- */
@@ -1796,7 +2483,7 @@ const FG = (() => {
 
 let somPecas = LS.get('somPecas', true);
 function pintarSom(){ const b = $('#stSom'); b.textContent = somPecas ? '🔊 Som das peças' : '🔇 Som das peças'; b.classList.toggle('on', !somPecas); }
-$('#stSom').onclick = () => { somPecas = !somPecas; LS.set('somPecas', somPecas); pintarSom(); if(!somPecas && TTS.ok) speechSynthesis.cancel(); };
+$('#stSom').onclick = () => { somPecas = !somPecas; LS.set('somPecas', somPecas); pintarSom(); if(!somPecas) pararFala(); };
 pintarSom();
 function particulasDe(frase){
   // posições de は / へ usadas como partícula (lidas わ / え)
@@ -1898,6 +2585,7 @@ function asmCheck(){
 }
 function asmFinish(acertou, montou){
   asm.fim = true;
+  registrarResp(study.atual, acertou);
   if(!montou){ asm.resp = asm.certo.map((_, i) => i); asm.pool = []; }
   study.res[study.order[study.pos]] = acertou;
   asmRender();
@@ -2015,6 +2703,402 @@ window.addEventListener('blur', closeCtx);
 /* ---------- lembrar a posição da rolagem ---------- */
 let scrollTimer = null;
 window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(() => LS.set('scroll', Math.round(scrollY)), 250); });
+
+/* =================================================================
+   ESTATÍSTICAS
+   ================================================================= */
+/* ---------- registrar respostas das revisões ---------- */
+let filaEv = LS.get('filaEv', []), filaTimer = null;
+const tsLocal = (d = new Date()) => { const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
+function registrarResp(c, acertou){
+  if(!c) return;
+  filaEv.push({ t: 'resp', ts: tsLocal(), modo: study.modo, dif: study.modo === 'montar' ? study.dif : '', tipo: c.tipo || '',
+    acertou: !!acertou, itens: (c.itens || []).map(u => u.id).filter(Boolean),
+    frase: (study.modo === 'escuta' ? c.pergunta : c.frase) || '', ...(study.modo === 'escuta' ? { audicoes: esc.aud } : {}) });
+  LS.set('filaEv', filaEv);
+  clearTimeout(filaTimer); filaTimer = setTimeout(enviarEventos, 1500);
+}
+async function enviarEventos(keep){
+  if(!filaEv.length) return;
+  const lote = filaEv.slice();
+  try{
+    const r = await fetch('api/eventos', { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventos: lote }) });
+    if(!r.ok) throw 0;
+    filaEv = filaEv.slice(lote.length); LS.set('filaEv', filaEv);
+  }catch{ clearTimeout(filaTimer); filaTimer = setTimeout(enviarEventos, 15000); }
+}
+window.addEventListener('pagehide', () => enviarEventos(true));
+enviarEventos();
+
+/* ---------- abas ---------- */
+const NOMES_COR = ['Vermelho','Rosa forte','Rosa claro','Roxo','Lavanda','Roxo escuro','Índigo','Azul','Azul claro','Ciano','Verde-azulado',
+  'Verde','Verde claro','Lima','Amarelo','Âmbar','Laranja','Laranja escuro','Marrom','Cinza','Cinza-azulado','Preto'];
+const nomeCor = c => { const i = PALETTE.indexOf(String(c || '').toLowerCase()); return i >= 0 ? NOMES_COR[i] : (c ? c : 'Sem cor'); };
+const VERDE = '#43a047', EH_VERDE = c => ['#43a047', '#7cb342'].includes(String(c || '').toLowerCase());
+let aba = 'lista', hist = [], stPer = LS.get('stPer', 30), stModo = 'todos', grupoAba = 'categoria';
+function mudarAba(a){
+  aba = a;
+  document.querySelectorAll('input[name=aba]').forEach(r => r.checked = r.value === a);
+  $('main.wrap').hidden = a !== 'lista';
+  $('#stats').hidden = a !== 'stats';
+  document.body.classList.toggle('em-stats', a === 'stats');
+  if(a === 'stats') carregarStats();
+}
+document.querySelectorAll('input[name=aba]').forEach(r => r.onchange = () => mudarAba(r.value));
+
+async function carregarStats(){
+  $('#stInfo').textContent = 'Carregando…';
+  try{ await enviarEventos(); hist = await (await fetch('api/eventos', { cache: 'no-store' })).json(); }catch{ hist = []; }
+  try{ const c = await (await fetch('api/conselho', { cache: 'no-store' })).json(); if(c && c.conselho) ultimoConselho = c; }catch{}
+  renderStats();
+}
+
+/* ---------- cálculos ---------- */
+const DIA = 86400000;
+const dataDe = ts => new Date(ts.replace(' ', 'T'));
+const diaStr = d => tsLocal(d).slice(0, 10);
+function noPeriodo(e, dias, desloc = 0){
+  if(!dias) return true;
+  const t = dataDe(e.ts).getTime(), fim = Date.now() - desloc * dias * DIA;
+  return t <= fim && t > fim - dias * DIA;
+}
+const respostas = (dias, desloc) => hist.filter(e => e.t === 'resp' && noPeriodo(e, dias, desloc) && (stModo === 'todos' || e.modo === stModo));
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+function agrupar(resps, chaveFn){
+  const m = new Map();
+  for(const e of resps){
+    for(const k of chaveFn(e)){
+      if(!k) continue;
+      const g = m.get(k) || { k, n: 0, erros: 0, frases: [] };
+      g.n++; if(!e.acertou){ g.erros++; if(e.frase && g.frases.length < 3 && !g.frases.includes(e.frase)) g.frases.push(e.frase); }
+      m.set(k, g);
+    }
+  }
+  return [...m.values()];
+}
+function sequencia(){
+  const dias = new Set(hist.filter(e => e.t === 'resp').map(e => e.ts.slice(0, 10)));
+  let atual = 0, d = new Date();
+  if(!dias.has(diaStr(d))) d = new Date(Date.now() - DIA);        // ainda dá tempo de estudar hoje
+  while(dias.has(diaStr(d))){ atual++; d = new Date(d.getTime() - DIA); }
+  const ord = [...dias].sort(); let melhor = 0, run = 0, ant = null;
+  for(const s of ord){ const t = new Date(s + 'T12:00:00').getTime(); run = ant && Math.round((t - ant) / DIA) === 1 ? run + 1 : 1; melhor = Math.max(melhor, run); ant = t; }
+  return { atual, melhor, ativos: dias.size };
+}
+
+/* ---------- radar de memória (modelo de esquecimento por tópico) ---------- */
+// Cada tópico tem uma "meia-vida" de memória: acertar dobra (×2,2), errar encurta (×0,4).
+// A chance de lembrar agora é 2^(−dias desde a última revisão / meia-vida).
+function modeloMemoria(){
+  const porId = new Map();
+  const resps = hist.filter(e => e.t === 'resp').sort((a, b) => a.ts < b.ts ? -1 : 1);
+  for(const e of resps){
+    for(const id of e.itens || []){
+      const m = porId.get(id) || { id, h: 1, ultimo: null, n: 0, acertos: 0, erros: 0, hist: [] };
+      m.h = e.acertou ? Math.min(180, m.h * (m.n === 0 ? 2 : 2.2)) : Math.max(0.25, m.h * 0.4);
+      m.n++; e.acertou ? m.acertos++ : m.erros++;
+      m.hist.push(e.acertou); if(m.hist.length > 5) m.hist.shift();
+      m.ultimo = dataDe(e.ts).getTime();
+      porId.set(id, m);
+    }
+  }
+  const agora = Date.now();
+  for(const m of porId.values()){
+    m.dias = (agora - m.ultimo) / DIA;
+    m.p = Math.pow(2, -m.dias / m.h);
+    m.p7 = Math.pow(2, -(m.dias + 7) / m.h);
+    m.it = findItem(m.id);
+  }
+  return [...porId.values()].filter(m => m.it);
+}
+const estadoMem = p => p >= 0.75 ? 'firme' : p >= 0.45 ? 'esvaindo' : 'fraco';
+
+/* ---------- desenho ---------- */
+const fmtPct = v => `${v}%`;
+function barra(valor, max, cls){ const d = el('div', 'sbar ' + (cls || '')); const i = el('i'); i.style.width = (max ? Math.max(2, 100 * valor / max) : 0) + '%'; d.append(i); return d; }
+function pnl(id, titulo, sub){
+  const p = $('#' + id); p.textContent = '';
+  const h = el('div', 'pnl-h'); h.append(el('h3', '', titulo)); if(sub) h.append(el('span', 'muted', sub)); p.append(h);
+  return p;
+}
+function renderStats(){
+  const resps = respostas(stPer), ant = respostas(stPer, 1);
+  const primeiro = hist.length ? hist.map(e => e.ts).sort()[0] : null;
+  $('#stInfo').textContent = primeiro ? `histórico desde ${primeiro.slice(8, 10)}/${primeiro.slice(5, 7)}/${primeiro.slice(0, 4)}` : 'o histórico começa a contar a partir de agora';
+  renderKpis(resps, ant);
+  renderAtividade();
+  renderRadar();
+  renderRanking(resps);
+  renderGrupos(resps);
+  renderCores();
+  renderConselho();
+}
+function renderKpis(resps, ant){
+  const box = $('#kpis'); box.textContent = '';
+  const ac = resps.filter(e => e.acertou).length, acA = ant.filter(e => e.acertou).length;
+  const tx = pct(ac, resps.length), txA = pct(acA, ant.length);
+  const seq = sequencia();
+  const evsPer = hist.filter(e => noPeriodo(e, stPer));
+  const kpi = (rot, val, extra, cls) => { const k = el('div', 'kpi'); k.append(el('div', 'kpi-r', rot), el('div', 'kpi-v', val)); if(extra) k.append(el('div', 'kpi-x ' + (cls || ''), extra)); box.append(k); };
+  kpi('Respostas', String(resps.length), ant.length ? `${ant.length} no período anterior` : '');
+  kpi('Acerto', resps.length ? fmtPct(tx) : '—', resps.length && ant.length ? (tx >= txA ? `▲ ${tx - txA} pontos` : `▼ ${txA - tx} pontos`) + ' vs anterior' : '', tx >= txA ? 'up' : 'down');
+  kpi('Sequência', `🔥 ${seq.atual} dia${seq.atual === 1 ? '' : 's'}`, `recorde: ${seq.melhor} · ${seq.ativos} dias de estudo`);
+  kpi('Tópicos treinados', String(new Set(resps.flatMap(e => e.itens)).size), `de ${state.items.length} na lista`);
+  const esc1 = resps.filter(e => e.modo === 'escuta');
+  if(esc1.length) kpi('Escuta', fmtPct(pct(esc1.filter(e => e.acertou && (e.audicoes || 1) <= 1).length, esc1.length)),
+    `acertos ouvindo 1 vez só · ${pct(esc1.filter(e => e.acertou).length, esc1.length)}% no total (${esc1.length})`);
+  kpi('Tópicos novos', String(evsPer.filter(e => e.t === 'novo').length), `${evsPer.filter(e => e.t === 'cor').length} mudanças de cor`);
+}
+function renderAtividade(){
+  const p = pnl('pnlAtiv', 'Atividade', 'últimas 18 semanas');
+  const porDia = new Map();
+  for(const e of hist) if(e.t === 'resp'){ const d = e.ts.slice(0, 10); const g = porDia.get(d) || { n: 0, ac: 0 }; g.n++; if(e.acertou) g.ac++; porDia.set(d, g); }
+  const grid = el('div', 'heat');
+  const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  const inicio = new Date(hoje.getTime() - (17 * 7 + hoje.getDay()) * DIA);
+  const nivel = n => n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 30 ? 3 : 4;
+  for(let s = 0; s < 18; s++){
+    const col = el('div', 'heat-c');
+    for(let d = 0; d < 7; d++){
+      const dt = new Date(inicio.getTime() + (s * 7 + d) * DIA);
+      const cel = el('div', 'hc');
+      if(dt > hoje){ cel.classList.add('fut'); }
+      else {
+        const g = porDia.get(diaStr(dt)) || { n: 0, ac: 0 };
+        cel.classList.add('l' + nivel(g.n));
+        cel.title = `${dt.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${g.n} resposta${g.n === 1 ? '' : 's'}` + (g.n ? `, ${pct(g.ac, g.n)}% de acerto` : '');
+      }
+      col.append(cel);
+    }
+    grid.append(col);
+  }
+  p.append(grid);
+  const leg = el('div', 'heat-leg'); leg.append('menos'); for(let i = 0; i <= 4; i++) leg.append(el('span', 'hc l' + i)); leg.append('mais');
+  p.append(leg);
+  // tendência semanal de acerto
+  const semanas = [];
+  for(let s = 7; s >= 0; s--){
+    const rs = hist.filter(e => e.t === 'resp' && noPeriodo(e, 7, s));
+    semanas.push({ n: rs.length, tx: rs.length ? pct(rs.filter(e => e.acertou).length, rs.length) : null, s });
+  }
+  const tr = el('div', 'trend'); tr.append(el('div', 'muted', 'Acerto por semana (8 semanas)'));
+  const linha = el('div', 'trend-b');
+  semanas.forEach(w => {
+    const c = el('div', 'tb'); const i = el('i'); i.style.height = (w.tx === null ? 0 : Math.max(3, w.tx)) + '%';
+    c.title = w.tx === null ? 'sem respostas' : `${w.s === 0 ? 'esta semana' : 'há ' + w.s + ' semana' + (w.s > 1 ? 's' : '')}: ${w.tx}% de ${w.n}`;
+    c.append(i, el('span', '', w.tx === null ? '' : w.tx + '')); linha.append(c);
+  });
+  tr.append(linha); p.append(tr);
+}
+function chipsTopicos(ms, max = 14){
+  const box = el('div', 'rd-chips');
+  ms.slice(0, max).forEach(m => {
+    const ch = el('span', 'chip'); ch.textContent = m.it.topico;
+    ch.title = `${m.it.significado}\nchance de lembrar agora: ${Math.round(m.p * 100)}% · ${m.acertos} acertos, ${m.erros} erros · última revisão há ${m.dias < 1 ? 'menos de 1 dia' : Math.round(m.dias) + ' dias'}`;
+    box.append(ch);
+  });
+  if(ms.length > max) box.append(el('span', 'muted', `+${ms.length - max}`));
+  return box;
+}
+function renderRadar(){
+  const p = pnl('pnlRadar', '🧠 Radar de memória', 'estima quanto você ainda lembra de cada tópico, pelo seu histórico de acertos e pelo tempo desde a última revisão');
+  const ms = modeloMemoria();
+  if(!ms.length){ p.append(el('p', 'muted', 'Faça algumas revisões: o radar aparece assim que houver respostas registradas.')); return; }
+  const cont = { firme: 0, esvaindo: 0, fraco: 0 }; ms.forEach(m => cont[estadoMem(m.p)]++);
+  const seg = el('div', 'rd-seg');
+  [['firme', '✓ Firme', 'lembra bem'], ['esvaindo', '~ Esvaindo', 'começando a esquecer'], ['fraco', '✗ Fraco', 'provavelmente esqueceu']].forEach(([k, rot, dsc]) => {
+    if(!cont[k]) return;
+    const s = el('div', 'rd-s ' + k); s.style.flex = cont[k]; s.title = `${cont[k]} tópicos: ${dsc}`;
+    s.append(el('b', '', `${rot} ${cont[k]}`)); seg.append(s);
+  });
+  p.append(seg);
+  const caem = ms.filter(m => m.p >= 0.45 && m.p7 < 0.45).length;
+  p.append(el('p', 'rd-prev', caem ? `📉 Se você não revisar, ${caem} tópico${caem > 1 ? 's' : ''} que hoje você lembra cai${caem > 1 ? 'em' : ''} para “fraco” nos próximos 7 dias.` : '📈 Nenhum tópico deve ficar fraco nos próximos 7 dias. Ótimo ritmo!'));
+  const cols = el('div', 'rd-cols');
+  const bloco = (titulo, dsc, lista, botoes) => {
+    const b = el('div', 'rd-b'); b.append(el('h4', '', `${titulo} (${lista.length})`), el('p', 'muted', dsc));
+    if(lista.length){ b.append(chipsTopicos(lista)); const bt = el('div', 'rd-bt'); botoes.forEach(x => bt.append(x)); b.append(bt); }
+    else b.append(el('p', 'muted', '— nada aqui —'));
+    cols.append(b);
+  };
+  const revisar = ms.filter(m => m.p < 0.45).sort((a, b) => a.p - b.p);
+  const prontos = ms.filter(m => !EH_VERDE(m.it.cor) && m.acertos >= 4 && m.acertos / m.n >= 0.8 && m.p >= 0.75 && m.hist.slice(-3).every(Boolean)).sort((a, b) => b.p - a.p);
+  const risco = ms.filter(m => EH_VERDE(m.it.cor) && (m.p < 0.45 || m.hist.slice(-3).filter(x => !x).length >= 2)).sort((a, b) => a.p - b.p);
+  const btn = (txt, fn, cls) => { const b = el('button', 'btn ' + (cls || ''), txt); b.type = 'button'; b.onclick = fn; return b; };
+  bloco('Revisar agora', 'Os tópicos que você mais provavelmente esqueceu.', revisar,
+    [btn('Revisar os 10 primeiros', () => revisarIds(revisar.slice(0, 10).map(m => m.id), 'quiz'), 'primary')]);
+  bloco('Prontos para ficar verdes', 'Acertou 4+ vezes, 80%+ de acerto e as 3 últimas certas. Merecem ir para “já domino”.', prontos,
+    [btn('Marcar como verdes', () => marcarVerdes(prontos.map(m => m.id)), 'primary')]);
+  bloco('Verdes em risco', 'Estão verdes, mas você anda errando ou faz tempo que não revisa.', risco,
+    [btn('Revisar estes', () => revisarIds(risco.map(m => m.id), 'flash')),
+     btn('Tirar o verde', () => marcarVerdes(risco.map(m => m.id), ''))]);
+  p.append(cols);
+}
+function revisarIds(ids, modo){
+  ids = ids.filter(id => findItem(id)); if(!ids.length) return;
+  selected.clear(); ids.forEach(id => selected.add(id)); renderRows();
+  if(modo){ const r = document.querySelector(`input[name=revModo][value="${modo}"]`); if(r){ r.checked = true; LS.set('revModo', modo); modoTxt(); } }
+  openReview();
+}
+function marcarVerdes(ids, cor = VERDE){
+  const antes = ids.map(id => [id, (findItem(id) || {}).cor]);
+  ids.forEach(id => { const it = findItem(id); if(it) it.cor = cor; });
+  renderRows(); save(); renderRadar(); renderCores();
+  toast(cor ? `${ids.length} tópico${ids.length > 1 ? 's' : ''} marcado${ids.length > 1 ? 's' : ''} como verde${ids.length > 1 ? 's' : ''} (já domino).` : `Verde removido de ${ids.length} tópico${ids.length > 1 ? 's' : ''}.`, 'Desfazer', () => {
+    antes.forEach(([id, c]) => { const it = findItem(id); if(it) it.cor = c || ''; }); renderRows(); save(); renderRadar(); renderCores();
+  });
+}
+function renderRanking(resps){
+  const p = pnl('pnlRank', 'Ranking de erros por tópico', `${stPer ? 'últimos ' + stPer + ' dias' : 'todo o período'}`);
+  const gs = agrupar(resps, e => e.itens).filter(g => g.erros > 0 && findItem(g.k)).sort((a, b) => b.erros - a.erros || b.erros / b.n - a.erros / a.n);
+  if(!gs.length){ p.append(el('p', 'muted', resps.length ? 'Nenhum erro neste período. 🎉' : 'Ainda não há respostas registradas neste período.')); return; }
+  const max = gs[0].erros;
+  const tab = el('div', 'rk');
+  gs.slice(0, 15).forEach((g, i) => {
+    const it = findItem(g.k);
+    const r = el('div', 'rk-r');
+    r.title = `${it.significado}${it.estrutura ? '\nEstrutura: ' + it.estrutura : ''}${g.frases.length ? '\nErrou em:\n• ' + g.frases.join('\n• ') : ''}`;
+    r.append(el('span', 'rk-n', String(i + 1)), el('span', 'rk-t', it.topico), barra(g.erros, max, 'err'),
+      el('span', 'rk-v', `${g.erros} de ${g.n}`), el('span', 'rk-p', `${pct(g.erros, g.n)}%`));
+    tab.append(r);
+  });
+  p.append(tab);
+  const b = el('button', 'btn', 'Revisar os 10 com mais erros'); b.type = 'button';
+  b.onclick = () => revisarIds(gs.slice(0, 10).map(g => g.k), 'quiz');
+  const lb = el('div', 'rd-bt'); lb.append(b); p.append(lb);
+}
+function renderGrupos(resps){
+  const p = pnl('pnlGrupos', 'Taxa de erro por grupo', 'grupos com 3+ respostas');
+  const tabs = el('div', 'seg mini');
+  const OP = { categoria: 'Categoria', jlpt: 'JLPT', modo: 'Modo', tipo: 'Tipo de questão', cor: 'Cor do tópico' };
+  for(const [k, rot] of Object.entries(OP)){
+    const l = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'grp'; r.value = k; r.checked = grupoAba === k;
+    r.onchange = () => { grupoAba = k; renderGrupos(resps); };
+    l.append(r, rot); tabs.append(l);
+  }
+  p.append(tabs);
+  const NOME_MODO = { flash: 'Flashcards', montar: 'Montar frases', quiz: 'Múltipla escolha', escuta: 'Escuta' };
+  const NOME_TIPO = { correta: 'Escolher a correta', incorreta: 'Achar a incorreta', lacuna: 'Preencher o espaço' };
+  const chave = {
+    categoria: e => [...new Set(e.itens.map(id => (findItem(id) || {}).categoria).filter(Boolean))],
+    jlpt: e => [...new Set(e.itens.map(id => (findItem(id) || {}).jlpt || 'sem nível'))],
+    modo: e => [NOME_MODO[e.modo] + (e.modo === 'montar' && e.dif === 'dificil' ? ' (difícil)' : '')],
+    tipo: e => e.modo === 'quiz' ? [NOME_TIPO[e.tipo] || e.tipo] : [],
+    cor: e => [...new Set(e.itens.map(id => nomeCor((findItem(id) || {}).cor)))],
+  }[grupoAba];
+  const gs = agrupar(resps, chave).filter(g => g.n >= 3).sort((a, b) => b.erros / b.n - a.erros / a.n || b.n - a.n);
+  if(!gs.length){ p.append(el('p', 'muted', 'Ainda não há respostas suficientes neste período.')); return; }
+  const tab = el('div', 'rk');
+  gs.slice(0, 14).forEach(g => {
+    const r = el('div', 'rk-r g'); r.title = `${g.erros} erros em ${g.n} respostas`;
+    r.append(el('span', 'rk-g', g.k), barra(pct(g.erros, g.n), 100, 'err'), el('span', 'rk-v', `${g.erros}/${g.n}`), el('span', 'rk-p', `${pct(g.erros, g.n)}%`));
+    tab.append(r);
+  });
+  p.append(tab);
+}
+function renderCores(){
+  const p = pnl('pnlCores', 'Movimento das cores', `${stPer ? 'últimos ' + stPer + ' dias' : 'todo o período'} · cores contam a partir do início do histórico`);
+  const evs = hist.filter(e => (e.t === 'cor' || e.t === 'novo' || e.t === 'removido') && noPeriodo(e, stPer));
+  const cores = new Map();
+  const g = c => { c = String(c || '').toLowerCase(); if(!cores.has(c)) cores.set(c, { c, atual: 0, entrou: 0, saiu: 0, novos: 0 }); return cores.get(c); };
+  state.items.forEach(it => g(it.cor).atual++);
+  evs.forEach(e => {
+    if(e.t === 'cor'){ g(e.para).entrou++; g(e.de).saiu++; }
+    else if(e.t === 'novo'){ g(e.cor).novos++; }
+    else if(e.t === 'removido'){ g(e.cor).saiu++; }
+  });
+  const lista = [...cores.values()].filter(x => x.atual || x.entrou || x.saiu || x.novos)
+    .sort((a, b) => (PALETTE.indexOf(a.c) + 1 || 99) - (PALETTE.indexOf(b.c) + 1 || 99));
+  const max = Math.max(...lista.map(x => x.atual), 1);
+  const tab = el('div', 'cr');
+  const cab = el('div', 'cr-r cab'); ['Cor', 'Tópicos agora', '', 'Mudaram para', 'Saíram', 'Novos'].forEach(t => cab.append(el('span', '', t))); tab.append(cab);
+  lista.forEach(x => {
+    const r = el('div', 'cr-r');
+    const n = el('span', 'cr-n'); const sw = el('i', 'sw0'); if(x.c) sw.style.background = x.c; else sw.classList.add('none'); n.append(sw, nomeCor(x.c));
+    const bar = barra(x.atual, max); if(x.c) bar.querySelector('i').style.background = x.c;
+    r.append(n, el('span', 'cr-v', String(x.atual)), bar,
+      el('span', 'cr-v ' + (x.entrou ? 'up' : ''), x.entrou ? `+${x.entrou}` : '0'),
+      el('span', 'cr-v ' + (x.saiu ? 'down' : ''), x.saiu ? `−${x.saiu}` : '0'),
+      el('span', 'cr-v', x.novos ? `+${x.novos}` : '0'));
+    r.title = `${nomeCor(x.c)}: ${x.atual} tópicos agora. No período: ${x.entrou} mudaram para esta cor, ${x.saiu} saíram dela, ${x.novos} foram criados com ela.`;
+    tab.append(r);
+  });
+  p.append(tab);
+}
+
+/* ---------- conselho do agente ---------- */
+let ultimoConselho = null, pedindo = false;
+function resumoParaAgente(){
+  const resps = respostas(stPer || 0);
+  const top = agrupar(resps, e => e.itens).filter(g => findItem(g.k)).sort((a, b) => b.erros - a.erros || b.n - a.n).slice(0, 20)
+    .map(g => { const it = findItem(g.k); return { id: g.k, topico: it.topico, significado: it.significado, estrutura: it.estrutura, categoria: it.categoria, jlpt: it.jlpt, cor: nomeCor(it.cor), tentativas: g.n, erros: g.erros, frases_que_errou: g.frases }; });
+  const grp = fn => agrupar(resps, fn).filter(g => g.n >= 3).map(g => ({ grupo: g.k, respostas: g.n, erros: g.erros, taxa_erro: pct(g.erros, g.n) + '%' })).sort((a, b) => parseInt(b.taxa_erro) - parseInt(a.taxa_erro)).slice(0, 12);
+  const ms = modeloMemoria();
+  const nomes = l => l.slice(0, 15).map(m => ({ id: m.id, topico: m.it.topico, chance_de_lembrar: Math.round(m.p * 100) + '%' }));
+  return {
+    periodo: stPer ? `últimos ${stPer} dias` : 'todo o histórico',
+    respostas: resps.length, acerto: pct(resps.filter(e => e.acertou).length, resps.length) + '%',
+    sequencia_de_dias: sequencia().atual,
+    topicos_com_mais_erros: top,
+    por_categoria: grp(e => [...new Set(e.itens.map(id => (findItem(id) || {}).categoria).filter(Boolean))]),
+    por_jlpt: grp(e => [...new Set(e.itens.map(id => (findItem(id) || {}).jlpt || 'sem nível'))]),
+    por_modo: grp(e => [e.modo]),
+    por_tipo_de_questao: grp(e => e.modo === 'quiz' ? [e.tipo] : []),
+    radar_de_memoria: { esquecendo: nomes(ms.filter(m => m.p < 0.45).sort((a, b) => a.p - b.p)), verdes_em_risco: nomes(ms.filter(m => EH_VERDE(m.it.cor) && m.p < 0.45)) },
+    kanji_que_confunde: confs.map(c => `${c.a} ↔ ${c.b}`).slice(0, 30),
+    topicos_por_cor: Object.fromEntries([...state.items.reduce((m, it) => m.set(nomeCor(it.cor), (m.get(nomeCor(it.cor)) || 0) + 1), new Map())]),
+  };
+}
+function renderConselho(){
+  const p = pnl('pnlCons', '🧑‍🏫 Conselho de estudo', 'um agente lê suas estatísticas e diz o que estudar');
+  const nResp = hist.filter(e => e.t === 'resp').length;
+  const ger = (revStatus && revStatus.preferido === 'claude') ? 'Claude' : 'Antigravity';
+  const b = el('button', 'btn primary', pedindo ? '⏳ Analisando suas estatísticas…' : `Pedir conselho (${ger})`); b.type = 'button';
+  b.disabled = pedindo || nResp < 5;
+  b.onclick = pedirConselho;
+  const linha = el('div', 'rd-bt'); linha.append(b);
+  if(nResp < 5) linha.append(el('span', 'muted', 'Responda pelo menos 5 questões/cartões primeiro.'));
+  p.append(linha);
+  const c = ultimoConselho && ultimoConselho.conselho; if(!c) return;
+  p.append(el('div', 'muted cs-meta', `${ultimoConselho.gerador} · ${ultimoConselho.criado}`));
+  p.append(el('p', 'cs-diag', c.diagnostico));
+  for(const pr of c.prioridades){
+    const d = el('div', 'cs-p');
+    d.append(el('h4', '', pr.assunto));
+    if(pr.motivo) d.append(el('p', 'cs-mot', pr.motivo));
+    if(pr.como_estudar) d.append(el('p', '', '📘 ' + pr.como_estudar));
+    const ids = pr.ids.filter(id => findItem(id));
+    if(ids.length){
+      const ch = el('div', 'rd-chips'); ids.slice(0, 12).forEach(id => ch.append(el('span', 'chip', findItem(id).topico))); d.append(ch);
+      const NM = { flash: 'Flashcards', montar: 'Montar frases', quiz: 'Múltipla escolha', escuta: 'Escuta' };
+      const bt = el('button', 'btn', `Revisar estes · ${NM[pr.modo] || 'Múltipla escolha'}`); bt.type = 'button';
+      bt.onclick = () => revisarIds(ids, pr.modo); d.append(bt);
+    }
+    p.append(d);
+  }
+  if(c.plano.length){
+    const ol = el('div', 'cs-plano'); ol.append(el('h4', '', 'Plano sugerido'));
+    c.plano.forEach(x => { const li = el('div', 'cs-dia'); li.append(el('b', '', x.dia), el('span', '', x.atividade)); ol.append(li); });
+    p.append(ol);
+  }
+  if(c.dica) p.append(el('p', 'cs-dica', '💡 ' + c.dica));
+}
+async function pedirConselho(){
+  if(pedindo) return;
+  pedindo = true; renderConselho();
+  try{
+    if(!revStatus){ try{ revStatus = await (await fetch('api/gerador')).json(); }catch{} }
+    const r = await fetch('api/conselho', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resumo: resumoParaAgente() }) });
+    const j = await r.json(); if(!r.ok) throw new Error(j.erro || r.status);
+    ultimoConselho = j;
+  }catch(e){ toast('Não consegui o conselho: ' + e.message); }
+  pedindo = false; renderConselho();
+}
+
+/* filtros */
+document.querySelectorAll('input[name=stPer]').forEach(r => { r.checked = +r.value === stPer; r.onchange = () => { stPer = +r.value; LS.set('stPer', stPer); renderStats(); }; });
+$('#stModo').onchange = e => { stModo = e.target.value; renderStats(); };
+$('#stAtualizar').onclick = carregarStats;
 
 /* ---------- iniciar ---------- */
 renderHead(); applyColumns(); applyHide(); applyColors();

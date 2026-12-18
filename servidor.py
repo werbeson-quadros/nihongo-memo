@@ -13,10 +13,12 @@ import sys
 import threading
 import time
 import queue
+import random
 import re
 import urllib.parse
 
 import gerador
+import irodori
 from datetime import datetime
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +30,8 @@ FRASES = os.path.join(BASE, "frases.json")
 CONFUSOES = os.path.join(BASE, "confusoes.json")
 DESCONHECIDAS = os.path.join(BASE, "desconhecidas.json")
 PREFS = os.path.join(BASE, "preferencias.json")
+HIST = os.path.join(BASE, "historico.json")       # eventos: mudanças de cor, tópicos novos/removidos, respostas
+CONSELHO = os.path.join(BASE, "conselho.json")
 VERDES = {"#43a047", "#7cb342"}   # cor verde = tópico que o aluno já domina
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORTA", "8765"))
 LOCK = threading.Lock()
@@ -126,6 +130,43 @@ def salvar_json(caminho, dados):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, indent=1)
     os.replace(tmp, caminho)
+
+
+# ---------------------------------------------------------------- histórico (estatísticas)
+def agora_iso():
+    return datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def anexar_eventos(evs):
+    """Acrescenta eventos ao historico.json (chamar com LOCK)."""
+    if not evs:
+        return
+    h = ler_json(HIST, [])
+    if not isinstance(h, list):
+        h = []
+    h.extend(evs)
+    salvar_json(HIST, h)
+
+
+def eventos_da_lista(velha, nova):
+    """Compara a lista antiga com a nova e gera eventos de cor / novo / removido."""
+    ts = agora_iso()
+    antes = {str(i.get("id")): i for i in velha}
+    depois = {str(i.get("id")): i for i in nova}
+    evs = []
+    for iid, it in depois.items():
+        cor = str(it.get("cor", "") or "").lower()
+        if iid not in antes:
+            evs.append({"t": "novo", "ts": ts, "id": iid, "topico": it.get("topico", ""), "cor": cor})
+        else:
+            de = str(antes[iid].get("cor", "") or "").lower()
+            if de != cor:
+                evs.append({"t": "cor", "ts": ts, "id": iid, "topico": it.get("topico", ""), "de": de, "para": cor})
+    for iid, it in antes.items():
+        if iid not in depois:
+            evs.append({"t": "removido", "ts": ts, "id": iid, "topico": it.get("topico", ""),
+                        "cor": str(it.get("cor", "") or "").lower()})
+    return evs
 
 
 def preferido():
@@ -280,6 +321,34 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             st = gerador.status()
             st["preferido"] = preferido()
             return self._json(200, st)
+        if p == "/api/tts/status":
+            return self._json(200, irodori.status())
+        if p in ("/api/tts", "/api/tts/amostra"):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            voz = q.get("voz", [""])[0]
+            try:
+                if p == "/api/tts/amostra":
+                    arq = irodori.amostra(voz)
+                    if not arq:
+                        return self._json(404, {"erro": "voz ainda não criada"})
+                else:
+                    arq = irodori.falar(q.get("texto", [""])[0], voz)
+            except Exception as e:
+                return self._json(503, {"erro": str(e)[-400:]})
+            with open(arq, "rb") as f:
+                b = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/wav")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            return self.wfile.write(b)
+        if p == "/api/eventos":
+            with LOCK:
+                h = ler_json(HIST, [])
+            return self._json(200, h if isinstance(h, list) else [])
+        if p == "/api/conselho":
+            with LOCK:
+                return self._json(200, ler_json(CONSELHO, {}))
         if p == "/api/desconhecidas":
             with LOCK:
                 return self._json(200, resumo_desc(ler_desc()))
@@ -289,7 +358,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if p == "/api/frases":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             ids = [i for i in q.get("ids", [""])[0].split(",") if i]
-            sufixo = "|quiz" if q.get("tipo", [""])[0] == "quiz" else ""
+            tp = q.get("tipo", [""])[0]
+            sufixo = "|" + tp if tp in ("quiz", "escuta") else ""
             with LOCK:
                 c = ler_frases().get(chave(ids) + sufixo)
             return self._json(200, c) if c else self._json(404, {"erro": "sem frases salvas"})
@@ -302,7 +372,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             ids = [str(i) for i in body.get("ids", [])]
             qtd = max(1, min(40, int(body.get("quantidade", 10))))
             pref = body.get("gerador") or preferido()
-            quiz = body.get("tipo") == "quiz"
+            tipo = body.get("tipo") if body.get("tipo") in ("quiz", "escuta") else ""
+            quiz = tipo == "quiz"
+            if tipo == "escuta":
+                qtd = min(qtd, 10)
         except Exception:
             return self._json(400, {"erro": "pedido inválido"})
         with LOCK:
@@ -316,7 +389,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 confs = [{"a": c["a"], "b": c["b"]} for c in ler_confusoes()][-80:]
             import random
             verdes = random.sample(verdes, min(len(verdes), 60))   # varia os tópicos verdes a cada geração
-            if quiz:
+            if tipo == "escuta":
+                cards, nome = gerador.gerar_escuta(itens, qtd, verdes[:40], pref)
+                for c in cards:        # um homem e uma mulher sorteados para cada diálogo
+                    c["vozes"] = {"M": random.choice(irodori.HOMENS), "F": random.choice(irodori.MULHERES), "N": "n1"}
+            elif quiz:
                 cards, nome = gerador.gerar_quiz(itens, qtd, verdes, pref)
             else:
                 cards, nome = gerador.gerar(itens, qtd, confs, verdes, pref)
@@ -326,7 +403,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     "criado": datetime.now().strftime("%Y-%m-%d %H:%M"), "ids": sorted(ids)}
         with LOCK:
             todas = ler_frases()
-            todas[chave(ids) + ("|quiz" if quiz else "")] = registro
+            todas[chave(ids) + ("|" + tipo if tipo else "")] = registro
             salvar_frases(todas)
         self._json(200, registro)
 
@@ -343,8 +420,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception:
             return self._json(400, {"erro": "dados invalidos"})
         with LOCK:
-            rev = int(read_data().get("rev", 0)) + 1
+            velho = read_data()
+            rev = int(velho.get("rev", 0)) + 1
+            try:
+                evs = eventos_da_lista(velho.get("items", []), body["items"])
+            except Exception as e:
+                evs = []
+                print("Aviso: não consegui comparar as listas para o histórico:", e)
             write_data({"rev": rev, "columns": body.get("columns"), "items": body["items"]})
+            try:
+                anexar_eventos(evs)
+            except Exception as e:
+                print("Aviso: não consegui gravar o histórico:", e)
         self._json(200, {"rev": rev})
 
     def _body(self):
@@ -372,6 +459,52 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     salvar_confusoes(lista)
                     FILA.put(cid)
                 return self._json(200, lista)
+        if p == "/api/tts/pregerar":
+            try:
+                n = irodori.pre_gerar(self._body().get("falas", [])) if irodori.instalado() else 0
+            except Exception as e:
+                return self._json(400, {"erro": str(e)})
+            return self._json(200, {"na_fila": n})
+        if p == "/api/eventos":
+            try:
+                evs = self._body().get("eventos", [])
+                assert isinstance(evs, list)
+            except Exception:
+                return self._json(400, {"erro": "pedido inválido"})
+            limpos = []
+            for e in evs[:500]:
+                if not isinstance(e, dict) or e.get("t") != "resp":
+                    continue
+                ts = str(e.get("ts", ""))
+                if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", ts):
+                    ts = agora_iso()
+                try:
+                    aud = max(0, min(50, int(e.get("audicoes") or 0)))
+                except (TypeError, ValueError):
+                    aud = 0
+                limpos.append({"t": "resp", "ts": ts, "modo": str(e.get("modo", ""))[:10], "tipo": str(e.get("tipo", ""))[:12],
+                               **({"audicoes": aud} if aud else {}),
+                               "dif": str(e.get("dif", ""))[:10], "acertou": bool(e.get("acertou")),
+                               "itens": [str(x) for x in (e.get("itens") or [])][:10], "frase": str(e.get("frase", ""))[:120]})
+            with LOCK:
+                anexar_eventos(limpos)
+            return self._json(200, {"ok": len(limpos)})
+        if p == "/api/conselho":
+            try:
+                resumo = self._body().get("resumo")
+                assert isinstance(resumo, dict)
+            except Exception:
+                return self._json(400, {"erro": "pedido inválido"})
+            with LOCK:
+                ids_validos = {str(i.get("id")) for i in read_data().get("items", [])}
+            try:
+                cons, nome = gerador.aconselhar(resumo, ids_validos, preferido())
+            except Exception as e:
+                return self._json(502, {"erro": str(e)})
+            reg = {"criado": datetime.now().strftime("%Y-%m-%d %H:%M"), "gerador": nome, "conselho": cons}
+            with LOCK:
+                salvar_json(CONSELHO, reg)
+            return self._json(200, reg)
         if p == "/api/preferencias":
             try:
                 g = str(self._body().get("gerador", ""))
@@ -469,7 +602,7 @@ def main():
         srv = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     except OSError as e:
         print(f"Nao consegui abrir a porta {PORT}: {e}")
-        print("Tente outra porta:  python servidor.py 8766")
+        print("Tente outra porta:  python servidor.py 8770")
         sys.exit(1)
     srv.daemon_threads = True
     threading.Thread(target=trabalhador_explicacoes, daemon=True).start()
@@ -492,6 +625,7 @@ def main():
     print("  Claude (Claude Code):", "encontrado" if st["claude"] else "NAO encontrado")
     if st["gemini"]:
         print("  Gemini CLI: encontrado (reserva)")
+    print("  Irodori-TTS (vozes):", "instalado" if irodori.instalado() else "nao instalado (opcional: instalar_irodori.bat)")
     print("  Feche esta janela (ou Ctrl+C) para parar.")
     print("=" * 52)
     try:

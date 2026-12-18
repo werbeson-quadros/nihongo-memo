@@ -362,10 +362,13 @@ def validar(dados, itens, verdes=None):
     return saida
 
 
-def consultar(prompt, rotulo, validador, preferir=None):
+def consultar(prompt, rotulo, validador, preferir=None, fator_tempo=1):
     """Manda o prompt para o primeiro gerador que funcionar (o preferido primeiro, os outros de reserva).
     Devolve (resultado_validado, nome_do_gerador)."""
     cfg = config()
+    if fator_tempo != 1:          # pedidos grandes (diálogos) ganham mais tempo
+        cfg = {k: (dict(v, timeout_segundos=int(v.get("timeout_segundos", 300) * fator_tempo))
+                   if isinstance(v, dict) and "timeout_segundos" in v else v) for k, v in cfg.items()}
     falhas = []
     for metodo in ordem_com_preferencia(cfg, preferir):
         f = METODOS.get(metodo)
@@ -608,3 +611,221 @@ def validar_quiz(dados, itens, verdes=None):
 def gerar_quiz(itens, quantidade, verdes=None, preferir=None):
     prompt = montar_prompt_quiz(itens, quantidade, verdes)
     return consultar(prompt, "quiz", lambda d: validar_quiz(d, itens, verdes), preferir)
+
+
+# ---------------------------------------------------------------- conselho de estudo (estatísticas)
+
+def aconselhar(resumo, ids_validos, preferir=None):
+    """Lê o resumo das estatísticas e devolve um plano de estudo."""
+    prompt = (
+        "Você é um professor nativo de japonês e coach de estudos de um estudante brasileiro.\n"
+        "Abaixo estão as estatísticas reais das revisões dele (respostas certas/erradas por tópico, por categoria "
+        "gramatical, por nível JLPT, por modo de treino e tipo de questão, o radar de memória com tópicos esquecendo, "
+        "e kanji que ele confunde). Analise e diga O QUE ele deve estudar agora e COMO.\n\n"
+        "ESTATÍSTICAS (JSON):\n" + json.dumps(resumo, ensure_ascii=False) + "\n\n"
+        "REGRAS:\n"
+        "1. Baseie-se nos números: priorize erros frequentes, taxas de erro altas com várias tentativas e tópicos "
+        "esquecendo. Ignore tópicos com 1 erro isolado se houver problemas maiores.\n"
+        "2. Procure padrões (ex.: erra sempre partículas, ou conjugações na forma -te, ou um nível JLPT) e explique-os.\n"
+        "3. Dê de 2 a 5 prioridades. Em cada uma, \"ids\" são os ids dos tópicos do resumo a revisar (só ids que "
+        "aparecem nas estatísticas) e \"modo\" é o modo de treino mais útil: flash (flashcards), montar (montar frases), "
+        "quiz (múltipla escolha) ou escuta (diálogos para treinar a compreensão auditiva).\n"
+        "4. \"como_estudar\": dicas concretas e curtas, com um exemplo em japonês quando ajudar.\n"
+        "5. Escreva em português do Brasil, tom encorajador e direto.\n\n"
+        "Responda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, neste formato:\n"
+        '{"diagnostico":"2 a 4 frases sobre o momento atual do aluno",'
+        '"prioridades":[{"assunto":"título curto","ids":["id"],"motivo":"por que isto agora (cite os números)",'
+        '"como_estudar":"o que fazer","modo":"flash | montar | quiz | escuta"}],'
+        '"plano":[{"dia":"Dia 1","atividade":"o que fazer nesse dia (10–20 min)"}],'
+        '"dica":"uma dica final curta"}'
+    )
+
+    def validador(d):
+        if not isinstance(d, dict) or not str(d.get("diagnostico", "")).strip():
+            raise ValueError("resposta sem diagnóstico")
+        prios = []
+        for p in d.get("prioridades") or []:
+            if not isinstance(p, dict) or not str(p.get("assunto", "")).strip():
+                continue
+            modo = str(p.get("modo", "")).strip().lower()
+            prios.append({"assunto": str(p["assunto"]).strip(),
+                          "ids": [str(i) for i in (p.get("ids") or []) if str(i) in ids_validos][:20],
+                          "motivo": str(p.get("motivo", "")).strip(),
+                          "como_estudar": str(p.get("como_estudar", "")).strip(),
+                          "modo": modo if modo in ("flash", "montar", "quiz", "escuta") else "quiz"})
+        plano = [{"dia": str(x.get("dia", "")).strip(), "atividade": str(x.get("atividade", "")).strip()}
+                 for x in (d.get("plano") or []) if isinstance(x, dict) and x.get("atividade")][:7]
+        return {"diagnostico": str(d["diagnostico"]).strip(), "prioridades": prios[:5], "plano": plano,
+                "dica": str(d.get("dica", "")).strip()}
+
+    return consultar(prompt, "conselho", validador, preferir)
+
+
+# ---------------------------------------------------------------- escuta (diálogos no estilo do JLPT 聴解)
+
+def montar_prompt_escuta(itens, plano, verdes=None):
+    dados = [{k: it.get(k, "") for k in
+              ("id", "topico", "leitura", "significado", "estrutura", "uso", "categoria", "jlpt")}
+             for it in itens]
+    dados = [{k: v for k, v in d.items() if v} for d in dados]
+    niveis = sorted({str(it.get("jlpt", "")).upper() for it in itens if it.get("jlpt")})
+    return (
+        "Você é um professor nativo de japonês que elabora a prova de compreensão auditiva (聴解) do JLPT.\n"
+        f"Crie exatamente {len(plano)} questões de escuta para um estudante brasileiro. Cada questão é um DIÁLOGO entre "
+        "um homem (M) e uma mulher (F) que será lido por vozes sintéticas; o aluno só OUVE o diálogo e depois responde.\n\n"
+        "ITENS DE ESTUDO (JSON):\n" + json.dumps(dados, ensure_ascii=False) + "\n\n"
+        "PLANO (quais itens cada questão deve usar, de forma natural e audível no diálogo):\n"
+        + json.dumps(plano, ensure_ascii=False) + "\n\n"
+        + _secao_verdes(verdes) +
+        "COMO É CADA QUESTÃO:\n"
+        "• \"situacao\": a frase do narrador antes do diálogo, no estilo do JLPT. Ex.: 「駅で男の人と女の人が話しています。」\n"
+        "• \"pergunta\": a pergunta em japonês que o narrador faz antes e depois do diálogo. Varie entre: o que o homem/a mulher "
+        "vai fazer (このあと何をしますか), fez, foi fazer, por que, quando, onde, quanto, qual coisa/pessoa escolheu, ou algo "
+        "sobre alguém/algo de quem eles falam.\n"
+        "• \"falas\": o diálogo. Entre 3 e 6 falas do homem E entre 3 e 6 falas da mulher (contando separado), alternando de "
+        "forma natural. Assunto do cotidiano (compras, trabalho, escola, viagem, restaurante, casa, amigos, transporte, "
+        "consultório, correio, banco, festa, mudança...). Japonês falado e natural (話し言葉), com あいづち quando couber.\n"
+        "• O diálogo deve fazer ZIGUE-ZAGUE para testar a compreensão de verdade, como no JLPT: citar várias opções e "
+        "descartá-las, mudar de plano no meio (やっぱり…, それより…, あ、でも…), corrigir uma informação, recusar com "
+        "indireta (ちょっと…), condições, horários ou números que mudam. TODAS as 4 alternativas devem aparecer ou ser "
+        "sugeridas no diálogo, e as 3 erradas devem parecer certas para quem ouviu só uma parte. A resposta certa só fica "
+        "clara para quem acompanhou o diálogo inteiro; nunca deixe a resposta literal na última fala sem contexto.\n"
+        "• \"opcoes\": 4 alternativas curtas em japonês (frases ou expressões), diferentes entre si, mesmo formato.\n"
+        "• \"resposta\": índice 0 a 3 da alternativa certa (varie a posição entre as questões).\n"
+        "• \"chave\": índices (a partir de 0) das falas que decidem a resposta.\n"
+        "• \"armadilhas\": para cada fala que leva a uma alternativa errada: {\"fala\": índice, \"opcao\": índice da alternativa "
+        "errada, \"explicacao\": em português, por que engana}.\n"
+        "• \"explicacao\": em português, como chegar à resposta (cite o trecho decisivo).\n"
+        "• Em cada fala: \"texto\" com kanji normal, \"leitura\" toda em hiragana (exatamente a mesma fala, incluindo "
+        "números lidos por extenso), \"traducao\" em português do Brasil.\n"
+        "• \"itens\": os itens de estudo usados, com \"na_frase\" exatamente como aparecem no texto e \"funcao\" (português: "
+        "o que significam ali).\n\n"
+        "REGRAS:\n"
+        f"1. Nível do vocabulário e da gramática: {', '.join(niveis) if niveis else 'o dos itens'} ou mais fácil, "
+        "exceto os próprios itens de estudo.\n"
+        "2. Escreva números, horários e preços com algarismos no \"texto\" e por extenso em hiragana na \"leitura\".\n"
+        "3. Não use nomes de pessoas reais famosas. Nomes comuns (田中さん, 山田さん...) podem aparecer.\n"
+        "4. Sem marcações de palco, sem parênteses, sem emojis dentro das falas: só o que é dito.\n"
+        + ("5. Use alguns tópicos que o aluno já domina (lista acima) para completar o diálogo e liste os ids em "
+           "\"dominados\".\n" if verdes else "") +
+        "\nResponda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, neste formato:\n"
+        '{"questoes":[{"tema":"assunto em português (2 a 5 palavras)","situacao":"…","pergunta":"…",'
+        '"pergunta_pt":"a pergunta em português",'
+        '"falas":[{"quem":"M","texto":"…","leitura":"…","traducao":"…"},{"quem":"F","texto":"…","leitura":"…","traducao":"…"}],'
+        '"opcoes":["…","…","…","…"],"opcoes_pt":["…","…","…","…"],"resposta":0,"chave":[3],'
+        '"armadilhas":[{"fala":1,"opcao":2,"explicacao":"…"}],"explicacao":"…",'
+        '"itens":[{"id":"id do item","na_frase":"…","funcao":"…"}]'
+        + (',"dominados":["id"]' if verdes else '') +
+        '}]}'
+    )
+
+
+def validar_escuta(dados, itens, verdes=None):
+    lista = dados.get("questoes") if isinstance(dados, dict) else dados
+    if not isinstance(lista, list):
+        raise ValueError("JSON sem lista de questões")
+    por_id = {it["id"]: it for it in itens}
+    por_topico = {it.get("topico", ""): it for it in itens}
+    verdes_id = {v["id"]: v for v in (verdes or [])}
+    saida, motivos = [], []
+    for q in lista:
+        if not isinstance(q, dict):
+            continue
+        falas = []
+        for f in q.get("falas") or []:
+            if not isinstance(f, dict):
+                continue
+            quem = str(f.get("quem", "")).strip().upper()[:1]
+            quem = {"男": "M", "H": "M", "女": "F", "W": "F"}.get(quem, quem)
+            txt = re.sub(r"^(男|女|男の人|女の人)\s*[:：]\s*", "", str(f.get("texto", "")).strip())
+            if quem not in ("M", "F") or not txt:
+                continue
+            falas.append({"quem": quem, "texto": txt, "leitura": str(f.get("leitura", "")).strip(),
+                          "traducao": str(f.get("traducao", "")).strip()})
+        nm, nf = sum(f["quem"] == "M" for f in falas), sum(f["quem"] == "F" for f in falas)
+        if not (3 <= nm <= 6 and 3 <= nf <= 6):
+            motivos.append(f"diálogo com {nm} falas do homem e {nf} da mulher")
+            continue
+        ops = [str(o).strip() for o in (q.get("opcoes") or [])]
+        if len(ops) != 4 or not all(ops) or len(set(ops)) != 4:
+            motivos.append("alternativas inválidas")
+            continue
+        try:
+            resp = int(q.get("resposta"))
+        except (TypeError, ValueError):
+            continue
+        if not 0 <= resp <= 3 or not str(q.get("pergunta", "")).strip():
+            continue
+        tudo = "".join(f["texto"] for f in falas)
+        usados = []
+        for u in q.get("itens") or []:
+            if not isinstance(u, dict):
+                continue
+            it = por_id.get(str(u.get("id", ""))) or por_topico.get(str(u.get("topico", "")))
+            if not it or any(x["id"] == it["id"] for x in usados):
+                continue
+            nf_ = str(u.get("na_frase", "")).strip()
+            usados.append({"id": it["id"], "topico": it.get("topico", ""),
+                           "na_frase": nf_ if nf_ in tudo else "", "funcao": str(u.get("funcao", "")).strip()})
+        if not usados:
+            motivos.append("diálogo sem os itens de estudo")
+            continue
+        n = len(falas)
+        chave = sorted({int(x) for x in (q.get("chave") or []) if str(x).lstrip("-").isdigit() and 0 <= int(x) < n})
+        arms = []
+        for a in q.get("armadilhas") or []:
+            if not isinstance(a, dict):
+                continue
+            try:
+                fi = int(a.get("fala"))
+            except (TypeError, ValueError):
+                continue
+            if 0 <= fi < n:
+                try:
+                    oi = int(a.get("opcao"))
+                    oi = oi if 0 <= oi <= 3 and oi != resp else -1
+                except (TypeError, ValueError):
+                    oi = -1
+                arms.append({"fala": fi, "opcao": oi, "explicacao": str(a.get("explicacao", "")).strip()})
+        opt = [str(o).strip() for o in (q.get("opcoes_pt") or [])][:4]
+        opt += [""] * (4 - len(opt))
+        saida.append({"tipo": "escuta", "tema": str(q.get("tema", "")).strip(),
+                      "situacao": str(q.get("situacao", "")).strip() or "男の人と女の人が話しています。",
+                      "pergunta": str(q["pergunta"]).strip(), "pergunta_pt": str(q.get("pergunta_pt", "")).strip(),
+                      "falas": falas, "opcoes": ops, "opcoes_pt": opt, "resposta": resp, "chave": chave,
+                      "armadilhas": arms, "explicacao": str(q.get("explicacao", "")).strip(), "itens": usados,
+                      # campos usados pelas outras telas (estatísticas, "não conheço")
+                      "frase": ops[resp], "leitura": "", "romaji": "", "traducao": opt[resp],
+                      "dominados": [{"id": i, "topico": verdes_id[i].get("topico", "")}
+                                    for i in dict.fromkeys(str(x) for x in (q.get("dominados") or []))
+                                    if i in verdes_id and verdes_id[i].get("topico", "") in tudo]})
+    if not saida:
+        raise ValueError("nenhum diálogo válido na resposta" + (f" ({'; '.join(motivos[:3])})" if motivos else ""))
+    return saida
+
+
+def plano_escuta(itens, quantidade):
+    """Distribui 1 ou 2 itens por questão, passando por todos antes de repetir."""
+    import random
+    ids = [it["id"] for it in itens]
+    random.shuffle(ids)
+    plano, pos = [], 0
+    for k in range(quantidade):
+        n = 1 if len(ids) == 1 else random.choice((1, 2, 2))
+        grupo = []
+        for _ in range(n):
+            if pos >= len(ids):
+                random.shuffle(ids)
+                pos = 0
+            if ids[pos] not in grupo:
+                grupo.append(ids[pos])
+            pos += 1
+        plano.append({"questao": k + 1, "ids": grupo})
+    return plano
+
+
+def gerar_escuta(itens, quantidade, verdes=None, preferir=None):
+    plano = plano_escuta(itens, quantidade)
+    prompt = montar_prompt_escuta(itens, plano, verdes)
+    return consultar(prompt, "escuta", lambda d: validar_escuta(d, itens, verdes), preferir,
+                     fator_tempo=max(1.5, quantidade / 3))
