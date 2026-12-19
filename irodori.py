@@ -91,7 +91,7 @@ def iniciar_worker():
             env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", HF_HUB_DISABLE_TELEMETRY="1")
             log = open(LOG, "a", encoding="utf-8")
             flags = 0x08000000 if os.name == "nt" else 0      # CREATE_NO_WINDOW
-            _proc = subprocess.Popen([py, WORKER, "--repo", REPO, "--vozes", VOZES_DIR, "--porta", str(PORTA), "--pai", str(os.getpid())],
+            _proc = subprocess.Popen([py, WORKER, "--repo", REPO, "--vozes", VOZES_DIR, "--porta", str(PORTA), "--pai", str(os.getpid()), "--cache", CACHE],
                                      cwd=REPO, stdout=log, stderr=subprocess.STDOUT, env=env, creationflags=flags)
             print("Irodori-TTS: iniciando o processo de voz...", flush=True)
         for _ in range(240):                 # ler o --help e importar o torch pode levar um tempo
@@ -189,7 +189,7 @@ threading.Thread(target=_trabalhador, daemon=True).start()
 def pre_gerar(lista):
     """Põe falas na fila para gerar em segundo plano (a página pede antes de precisar)."""
     n = 0
-    for x in lista[:200]:
+    for x in lista[:400]:
         t, v = str(x.get("texto", "")).strip(), str(x.get("voz", ""))
         if t and v in IDS and not os.path.isfile(arquivo_de(" ".join(t.split())[:400], v)):
             _fila.put((t, v))
@@ -198,5 +198,20 @@ def pre_gerar(lista):
 
 
 def amostra(voz):
-    p = os.path.join(VOZES_DIR, voz + ".wav")
-    return p if voz in IDS and os.path.isfile(p) else None
+    if voz not in IDS:
+        return None
+    for nome in (voz + ".amostra.wav", voz + ".wav"):       # a normalizada, se já existir
+        p = os.path.join(VOZES_DIR, nome)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def faltam(lista):
+    """Quantas destas falas ainda não têm áudio pronto."""
+    n = 0
+    for x in lista[:400]:
+        t, v = " ".join(str(x.get("texto", "")).split())[:400], str(x.get("voz", ""))
+        if t and v in IDS and not os.path.isfile(arquivo_de(t, v)):
+            n += 1
+    return n

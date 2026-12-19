@@ -53,11 +53,18 @@ ap.add_argument("--porta", type=int, default=8766)
 ap.add_argument("--modelo", default="Aratako/Irodori-TTS-v5-Small")
 ap.add_argument("--passos", type=int, default=32)
 ap.add_argument("--preparar", action="store_true")
+ap.add_argument("--cache", default="", help="pasta audio_cache do Nihongo MEMO (para normalizar os áudios antigos)")
 ap.add_argument("--pai", type=int, default=0, help="pid do servidor; o worker fecha sozinho quando ele fechar")
 ARGS = ap.parse_args()
 if not ARGS.preparar:
     os.environ.setdefault("HF_HUB_OFFLINE", "1")   # o instalador já baixou tudo: não consultar a internet a cada fala
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import normalizar_audio as NA
+except Exception as _e:
+    NA = None
+    print("Aviso: normalização de áudio indisponível:", _e, flush=True)
 REPO = os.path.abspath(ARGS.repo)
 DIR_VOZES = os.path.abspath(ARGS.vozes)
 os.makedirs(DIR_VOZES, exist_ok=True)
@@ -169,6 +176,7 @@ def garantir_voz(vid):
             _infer(t)
             if _wav_ok(tmp):
                 os.replace(tmp, ref)
+                preparar_normalizacao()
                 return ref
         except Exception as e:
             erro = e
@@ -192,10 +200,33 @@ def sintetizar(texto, vid, saida, seed=None):
         _infer(args + ["--text", texto, "--output-wav", tmp])
         if not _wav_ok(tmp):
             raise RuntimeError("o Irodori não gerou o arquivo de áudio")
+        normalizado = False
+        if NA:
+            try:
+                normalizado = NA.normalizar(tmp, vid)
+            except Exception as e:
+                log("Aviso: não normalizei", e)
         os.replace(tmp, saida)
+        if normalizado and ARGS.cache:
+            NA.marcar(os.path.abspath(ARGS.cache), saida)
         ESTADO["gerados"] += 1
         log(f"{vid}: {texto[:30]}… ({time.time() - t0:.1f}s)")
         return time.time() - t0
+
+
+def preparar_normalizacao():
+    """Curvas de equalização de cada voz e amostras normalizadas para a tela de escolha."""
+    if not NA:
+        return
+    try:
+        NA.preparar_eq(DIR_VOZES)
+        for v in VOZES:
+            ref = os.path.join(DIR_VOZES, v["id"] + ".wav")
+            am = os.path.join(DIR_VOZES, v["id"] + ".amostra.wav")
+            if _wav_ok(ref) and (not os.path.isfile(am) or os.path.getmtime(am) < os.path.getmtime(ref)):
+                NA.normalizar(ref, v["id"], saida=am)
+    except Exception as e:
+        log("Aviso: preparação da normalização falhou:", e)
 
 
 def status():
@@ -296,6 +327,9 @@ def _vigiar_pai():
 
 if ARGS.pai:
     threading.Thread(target=_vigiar_pai, daemon=True).start()
+preparar_normalizacao()
+if NA and ARGS.cache and os.path.isdir(ARGS.cache):
+    threading.Thread(target=lambda: NA.normalizar_pasta(os.path.abspath(ARGS.cache), log), daemon=True).start()
 srv = ThreadingHTTPServer(("127.0.0.1", ARGS.porta), H)
 log(f"Irodori worker ouvindo em 127.0.0.1:{ARGS.porta} | GPU: {GPU or 'nenhuma'} | voz: {FLAG_VOZ}")
 srv.serve_forever()

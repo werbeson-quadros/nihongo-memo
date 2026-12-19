@@ -100,9 +100,9 @@ def montar_prompt(itens, quantidade, confusoes=None, verdes=None):
         "4. Se o item for um ponto gramatical (ex.: 〜てしまう), use-o seguindo a estrutura informada.\n"
         "5. O restante da frase deve usar vocabulário e gramática de nível igual ou mais fácil que o JLPT "
         "dos itens (se não houver nível, prefira N5/N4). Frases curtas: até ~20 caracteres quando possível.\n"
-        + ("5b. Para completar a frase, prefira usar, quando couber com naturalidade, 1 ou mais TÓPICOS QUE O ALUNO JÁ DOMINA, "
-           "escolhidos de acordo com o contexto da frase, em vez de palavras que ele pode não conhecer. Isso não é obrigatório: "
-           "se nenhum couber bem, não force. Liste em \"dominados\" os ids dos tópicos dominados que você usou.\n" if verdes else "") +
+        + ("5b. Para completar cada frase, use pelo menos 2 TÓPICOS QUE O ALUNO JÁ DOMINA (de preferência 3), escolhidos de "
+           "acordo com o contexto, em vez de palavras que ele pode não conhecer; varie os tópicos entre as frases. Liste em "
+           "\"dominados\" cada um que usou, com \"na_frase\" exatamente como aparece escrito na frase.\n" if verdes else "") +
         "6. Use kanji normalmente, como um japonês escreveria.\n"
         "7. Em \"furigana\", liste cada kanji da frase, na ordem em que aparecem, com a leitura que ele tem NESTA frase "
         "(só a parte do kanji, sem okurigana), atento às mudanças de som: 三十分 → [[\"三\",\"さん\"],[\"十\",\"じゅっ\"],[\"分\",\"ぷん\"]], "
@@ -120,7 +120,7 @@ def montar_prompt(itens, quantidade, confusoes=None, verdes=None):
         '"itens":[{"id":"id do item usado",'
         '"na_frase":"como o item aparece escrito na frase (ex.: 食べた)",'
         '"funcao":"explicação curta em português da função desse item NESTA frase e da forma/conjugação usada"}]'
-        + (',"dominados":["id de cada tópico já dominado usado na frase"]' if verdes else '')
+        + (',"dominados":[{"id":"id do tópico dominado","na_frase":"como aparece na frase"}]' if verdes else '')
         + (',"confusoes":[{"na_frase":"kanji/palavra da lista de confusões que aparece na frase",'
            '"similar":"o kanji/palavra parecido com que o aluno confunde",'
            '"leitura_similar":"leitura do parecido em hiragana",'
@@ -135,8 +135,38 @@ def _secao_verdes(verdes):
     if not verdes:
         return ""
     lista = [{"id": v["id"], "topico": v.get("topico", ""), "significado": v.get("significado", "")} for v in verdes]
-    return ("TÓPICOS QUE O ALUNO JÁ DOMINA (use para completar as frases, quando couber):\n"
+    return ("TÓPICOS QUE O ALUNO JÁ DOMINA (verdes; use bastante para completar as frases e diálogos — é a forma de "
+            "reforçar o que ele já sabe):\n"
             + json.dumps(lista, ensure_ascii=False) + "\n\n")
+
+
+def _raiz_topico(t):
+    t = re.sub(r"[（(].*?[)）]", "", str(t or ""))
+    return t.strip().lstrip("〜~").rstrip("。")
+
+
+def dominados_de(brutos, verdes_id, texto):
+    """Tópicos verdes que realmente aparecem no texto. Aceita ids ou {"id","na_frase"}."""
+    saida, vistos = [], set()
+    for x in brutos or []:
+        if isinstance(x, dict):
+            i, nf = str(x.get("id", "")), str(x.get("na_frase", "")).strip()
+        else:
+            i, nf = str(x), ""
+        v = verdes_id.get(i)
+        if not v or i in vistos:
+            continue
+        top = _raiz_topico(v.get("topico", ""))
+        ok = bool(top) and top in texto
+        if not ok and nf and nf in texto:
+            ok = True
+        if not ok and len(top) >= 2 and re.search(r"[ぁ-ゖ]$", top):       # verbo/adjetivo conjugado: 食べる → 食べ
+            raiz = top[:-1] if not top.endswith("する") else top[:-2]
+            ok = len(raiz) >= 1 and re.search(r"[㐀-鿿々]", raiz) is not None and raiz in texto or (len(raiz) >= 2 and raiz in texto)
+        if ok:
+            vistos.add(i)
+            saida.append({"id": i, "topico": v.get("topico", ""), **({"na_frase": nf} if nf and nf in texto else {})})
+    return saida
 
 
 def _secao_confusoes(confusoes):
@@ -354,9 +384,7 @@ def validar(dados, itens, verdes=None):
                       "romaji": str(c.get("romaji", "")).strip(),
                       "traducao": str(c.get("traducao", "")).strip(),
                       "itens": usados,
-                      "dominados": [{"id": i, "topico": verdes_id[i].get("topico", "")}
-                                    for i in dict.fromkeys(str(x) for x in (c.get("dominados") or []))
-                                    if i in verdes_id and verdes_id[i].get("topico", "") in frase]})
+                      "dominados": dominados_de(c.get("dominados"), verdes_id, frase)})
     if not saida:
         raise ValueError("nenhuma frase válida na resposta")
     return saida
@@ -547,8 +575,9 @@ def montar_prompt_quiz(itens, quantidade, verdes=None):
         "\"furigana\" e \"itens\" se referem a essa frase.\n"
         "7. Em \"furigana\", liste cada kanji da frase, na ordem, com a leitura que ele tem NESTA frase "
         "(ex.: [[\"三\",\"さん\"],[\"十\",\"じゅっ\"],[\"分\",\"ぷん\"]]); leituras especiais como 今日 vão inteiras: [\"今日\",\"きょう\"].\n"
-        + ("8. Use, quando couber com naturalidade, tópicos que o aluno já domina para completar as frases, e liste os ids "
-           "deles em \"dominados\".\n" if verdes else "") +
+        + ("8. Em cada questão, use pelo menos 2 tópicos que o aluno já domina (lista acima) para completar a frase e as "
+           "alternativas, variando entre as questões, e liste-os em \"dominados\" com \"na_frase\" como aparecem na frase.\n"
+           if verdes else "") +
         "\nResponda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, neste formato:\n"
         '{"questoes":[{"tipo":"correta | incorreta | lacuna",'
         '"enunciado":"a pergunta em português",'
@@ -560,7 +589,7 @@ def montar_prompt_quiz(itens, quantidade, verdes=None):
         '"traducao":"tradução natural em português do Brasil",'
         '"furigana":[["kanji","leitura nesta frase"]],'
         '"itens":[{"id":"id do item testado","na_frase":"como aparece na frase","funcao":"o que a questão testa sobre esse item"}]'
-        + (',"dominados":["id"]' if verdes else '') +
+        + (',"dominados":[{"id":"id","na_frase":"como aparece"}]' if verdes else '') +
         '}]}\n'
         "(\"resposta\" é o índice 0 a 3 da opção que responde à pergunta; no tipo incorreta, é o índice da frase ERRADA.)"
     )
@@ -706,8 +735,10 @@ def montar_prompt_escuta(itens, plano, verdes=None):
         "2. Escreva números, horários e preços com algarismos no \"texto\" e por extenso em hiragana na \"leitura\".\n"
         "3. Não use nomes de pessoas reais famosas. Nomes comuns (田中さん, 山田さん...) podem aparecer.\n"
         "4. Sem marcações de palco, sem parênteses, sem emojis dentro das falas: só o que é dito.\n"
-        + ("5. Use alguns tópicos que o aluno já domina (lista acima) para completar o diálogo e liste os ids em "
-           "\"dominados\".\n" if verdes else "") +
+        + ("5. OBRIGATÓRIO: cada diálogo usa NO MÍNIMO 5 tópicos diferentes que o aluno já domina (lista acima), além "
+           "dos itens do plano, espalhados pelas falas e escolhidos de acordo com o assunto; varie os tópicos entre os "
+           "diálogos. Liste cada um em \"dominados\" com \"na_frase\" exatamente como aparece no texto das falas.\n"
+           if verdes else "") +
         "\nResponda SOMENTE com um JSON válido, sem markdown e sem usar ferramentas, neste formato:\n"
         '{"questoes":[{"tema":"assunto em português (2 a 5 palavras)","situacao":"…","pergunta":"…",'
         '"pergunta_pt":"a pergunta em português",'
@@ -715,7 +746,7 @@ def montar_prompt_escuta(itens, plano, verdes=None):
         '"opcoes":["…","…","…","…"],"opcoes_pt":["…","…","…","…"],"resposta":0,"chave":[3],'
         '"armadilhas":[{"fala":1,"opcao":2,"explicacao":"…"}],"explicacao":"…",'
         '"itens":[{"id":"id do item","na_frase":"…","funcao":"…"}]'
-        + (',"dominados":["id"]' if verdes else '') +
+        + (',"dominados":[{"id":"id do tópico dominado","na_frase":"como aparece no texto"}]' if verdes else '') +
         '}]}'
     )
 
@@ -796,9 +827,13 @@ def validar_escuta(dados, itens, verdes=None):
                       "armadilhas": arms, "explicacao": str(q.get("explicacao", "")).strip(), "itens": usados,
                       # campos usados pelas outras telas (estatísticas, "não conheço")
                       "frase": ops[resp], "leitura": "", "romaji": "", "traducao": opt[resp],
-                      "dominados": [{"id": i, "topico": verdes_id[i].get("topico", "")}
-                                    for i in dict.fromkeys(str(x) for x in (q.get("dominados") or []))
-                                    if i in verdes_id and verdes_id[i].get("topico", "") in tudo]})
+                      "dominados": dominados_de(q.get("dominados"), verdes_id, tudo)})
+    if verdes and saida:
+        minimo = min(4, len(verdes_id))
+        bons = [q for q in saida if len(q["dominados"]) >= minimo]
+        if bons and len(bons) < len(saida):
+            print(f"[escuta] {len(saida) - len(bons)} diálogo(s) descartado(s) por usar menos de {minimo} tópicos verdes", flush=True)
+        saida = bons or saida
     if not saida:
         raise ValueError("nenhum diálogo válido na resposta" + (f" ({'; '.join(motivos[:3])})" if motivos else ""))
     return saida

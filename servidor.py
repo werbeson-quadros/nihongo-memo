@@ -321,6 +321,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             st = gerador.status()
             st["preferido"] = preferido()
             return self._json(200, st)
+        if p in ("/api/frases/aleatorias", "/api/frases/contagem"):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            with LOCK:
+                todas = ler_json(FRASES, {})
+            pools = {"": [], "quiz": [], "escuta": []}
+            vistos = set()
+            for k, reg in todas.items():
+                suf = k.rsplit("|", 1)[1] if "|" in k else ""
+                if suf not in pools or not isinstance(reg, dict):
+                    continue
+                for c in reg.get("cards") or []:
+                    if not isinstance(c, dict):
+                        continue
+                    marca = suf + "|" + str(c.get("pergunta", "")) + str(c.get("frase", "")) + "|".join(map(str, c.get("opcoes") or []))
+                    if marca in vistos:
+                        continue
+                    vistos.add(marca)
+                    pools[suf].append(c)
+            if p.endswith("contagem"):
+                return self._json(200, {"frases": len(pools[""]), "quiz": len(pools["quiz"]), "escuta": len(pools["escuta"])})
+            tp = q.get("tipo", [""])[0]
+            tp = tp if tp in pools else ""
+            try:
+                n = max(1, min(80, int(q.get("n", ["10"])[0])))
+            except ValueError:
+                n = 10
+            lista = pools[tp][:]
+            random.shuffle(lista)
+            return self._json(200, {"cards": lista[:n], "total": len(lista)})
         if p == "/api/tts/status":
             return self._json(200, irodori.status())
         if p in ("/api/tts", "/api/tts/amostra"):
@@ -388,9 +417,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             with LOCK:
                 confs = [{"a": c["a"], "b": c["b"]} for c in ler_confusoes()][-80:]
             import random
-            verdes = random.sample(verdes, min(len(verdes), 60))   # varia os tópicos verdes a cada geração
+            verdes = random.sample(verdes, min(len(verdes), 120))  # varia os tópicos verdes a cada geração
             if tipo == "escuta":
-                cards, nome = gerador.gerar_escuta(itens, qtd, verdes[:40], pref)
+                cards, nome = gerador.gerar_escuta(itens, qtd, verdes, pref)
                 for c in cards:        # um homem e uma mulher sorteados para cada diálogo
                     c["vozes"] = {"M": random.choice(irodori.HOMENS), "F": random.choice(irodori.MULHERES), "N": "n1"}
             elif quiz:
@@ -459,6 +488,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     salvar_confusoes(lista)
                     FILA.put(cid)
                 return self._json(200, lista)
+        if p == "/api/tts/faltam":
+            try:
+                falas = self._body().get("falas", [])
+                assert isinstance(falas, list)
+            except Exception:
+                return self._json(400, {"erro": "pedido inválido"})
+            if not irodori.instalado():
+                return self._json(200, {"faltam": 0, "total": len(falas)})
+            return self._json(200, {"faltam": irodori.faltam(falas), "total": len(falas), "erro": irodori._erro["msg"]})
         if p == "/api/tts/pregerar":
             try:
                 n = irodori.pre_gerar(self._body().get("falas", [])) if irodori.instalado() else 0

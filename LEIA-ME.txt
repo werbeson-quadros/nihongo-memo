@@ -98,3 +98,23 @@ MODO ESCUTA (🎧, na janela de revisão)
     cada fala para você repetir em voz alta.
   Teclas: espaço = ouvir/parar, 1 a 4 = responder, Enter = próxima.
 
+NOVIDADES (18/12, noite)
+  - Palavras desconhecidas em todas as frases da correção: no verso dos cartões, nas alternativas
+    da múltipla escolha e da escuta, na pergunta e em cada fala da transcrição. Toque nos
+    caracteres (ou selecione um trecho) e use "📌 Não conheço".
+  - Em todos os modos: ao pedir uma revisão nova, você já começa treinando frases/questões
+    antigas do mesmo modo (sorteadas) enquanto o agente cria as novas; a faixa no topo avisa
+    quando ficarem prontas ("▶ Começar as N ...").
+  - Escuta: ao pedir questões novas, você já começa treinando questões de escuta antigas
+    (sorteadas). Uma faixa no topo mostra o andamento (o agente criando os diálogos e depois o
+    Irodori gravando as vozes, x/y). As novas só são liberadas com todas as vozes prontas:
+    clique em "▶ Começar as N questões novas".
+  - Vozes normalizadas: todo áudio do Irodori passa por equalização (cada voz é aproximada da
+    média das vozes do mesmo sexo), compressão leve e volume padrão (-20 LUFS, pico -1,5 dB).
+    Os áudios antigos de audio_cache são normalizados sozinhos na primeira vez que o Irodori liga.
+  - Mais tópicos verdes: cada frase pede pelo menos 2 tópicos verdes, cada questão de múltipla
+    escolha também, e cada diálogo de escuta pelo menos 4 (o pedido ao agente é 5). Diálogos com
+    menos de 4 verdes são descartados (a não ser que todos venham assim).
+  - 🎲 Treino aleatório (botão no topo): sorteia frases (flashcards ou montar frases), questões de
+    múltipla escolha ou diálogos de escuta entre tudo o que já foi gerado, sem gastar o agente.
+

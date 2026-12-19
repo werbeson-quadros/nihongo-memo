@@ -136,10 +136,20 @@ dialog h2{margin:0 0 4px;font-size:18px}
 .row.head .cell[data-col="jlpt"],.row.head .cell[data-col="categoria"]{cursor:context-menu}
 .act-more{font-size:18px;line-height:1}
 /* kanji parecidos */
-#stBackFrase{user-select:text;-webkit-user-select:text}
-#stBackFrase .ch{cursor:pointer;border-radius:4px;transition:background .15s}
-#stBackFrase .ch:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-#stBackFrase .ch.sel{background:#fdd835;color:#222;box-shadow:0 0 0 2px #fbc02d}
+.selfr{user-select:text;-webkit-user-select:text}
+.selfr .ch{cursor:pointer;border-radius:4px;transition:background .15s}
+.selfr .ch:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.selfr .ch.sel{background:#fdd835;color:#222;box-shadow:0 0 0 2px #fbc02d}
+.sel-dica{font-size:12px;color:var(--muted);text-align:center}
+#aleDlg .box{padding:18px 20px;display:grid;gap:12px}
+#aleDlg h2{margin:0;font-size:18px}
+#aleDlg .seg small{color:inherit;opacity:.7}
+.st-novas{position:relative;overflow:hidden;font-size:13px;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;gap:8px;max-width:520px}
+.st-novas.pronto{border-color:#43a047;background:color-mix(in srgb,#43a047 12%,var(--paper))}
+.st-novas.erro{border-color:var(--accent)}
+.st-top{flex-wrap:wrap;row-gap:6px}
+@media (max-width:700px){.st-novas{order:9;flex-basis:100%;max-width:none}}
+.st-novas-bar{position:absolute;left:0;bottom:0;height:3px;background:#43a047;transition:width .5s}
 .cf-sec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .cf-sub{font-size:13px;color:var(--muted)}
 .st-dom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
@@ -422,6 +432,7 @@ button.chip .spk{font-size:13px;opacity:.6}
   </div>
   <button class="btn primary" id="addBtn">+ Novo item</button>
   <button class="btn" id="revBtn" disabled title="Marque itens na caixinha à esquerda">Revisar (0)</button>
+  <button class="btn" id="aleBtn" title="Treinar frases ou questões sorteadas entre as que já foram geradas">🎲 Treino aleatório</button>
   <button class="btn" id="vozBtn" title="Escolher a voz da leitura em japonês (navegador ou Irodori-TTS)">🔊 Voz</button>
   <button class="btn" id="dkBtn" hidden title="O Claude cadastra as palavras que você marcou como desconhecidas nas revisões">✨ Cadastrar palavras novas</button>
   <button class="btn" id="hideBtn" title="Atalho: H">Esconder respostas</button>
@@ -508,7 +519,7 @@ button.chip .spk{font-size:13px;opacity:.6}
       </div></div>
     <div class="f" style="max-width:220px"><label for="revQtd" id="revQtdLbl">Quantidade de frases</label><input type="number" id="revQtd" min="1" max="40"></div>
     <div id="revSaved" hidden><button type="button" class="btn" id="revUseSaved"></button></div>
-    <div class="loading" id="revLoading" hidden><div class="spin"></div><span>Gerando… <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
+    <div class="loading" id="revLoading" hidden><div class="spin"></div><span><span id="revFase">Gerando…</span> <span id="revTime">0s</span> (pode levar alguns minutos)</span></div>
     <p class="err" id="revErr" hidden></p>
     <div class="foot"><span class="sp"></span>
       <button type="button" class="btn" id="revCancel">Cancelar</button>
@@ -516,6 +527,28 @@ button.chip .spk{font-size:13px;opacity:.6}
   </div>
 </dialog>
 
+<dialog id="aleDlg">
+  <div class="box">
+    <h2>🎲 Treino aleatório</h2>
+    <p class="muted" id="aleInfo"></p>
+    <div class="f"><label>Modo de treino</label>
+      <div class="seg">
+        <label><input type="radio" name="aleModo" value="flash" checked>🎴 Flashcards<small></small></label>
+        <label><input type="radio" name="aleModo" value="montar">🧩 Montar frases<small></small></label>
+        <label><input type="radio" name="aleModo" value="quiz">❓ Múltipla escolha<small></small></label>
+        <label><input type="radio" name="aleModo" value="escuta">🎧 Escuta<small></small></label>
+      </div></div>
+    <div class="f" id="aleDifBox" hidden><label>Dificuldade</label>
+      <div class="seg">
+        <label><input type="radio" name="aleDif" value="normal" checked>Normal: blocos</label>
+        <label><input type="radio" name="aleDif" value="dificil">Difícil: cada caractere</label>
+      </div></div>
+    <div class="f" style="max-width:220px"><label for="aleQtd">Quantidade</label><input type="number" id="aleQtd" min="1" max="80" value="15"></div>
+    <div class="foot"><span class="sp"></span>
+      <button type="button" class="btn" id="aleCancel">Cancelar</button>
+      <button type="button" class="btn primary" id="aleGo">Começar</button></div>
+  </div>
+</dialog>
 <dialog id="vozDlg">
   <div class="box">
     <h2>🔊 Voz da leitura em japonês</h2>
@@ -530,6 +563,7 @@ button.chip .spk{font-size:13px;opacity:.6}
 <div id="study" hidden>
   <div class="st-top">
     <b>Revisão</b><span id="stProg"></span><span class="sp"></span>
+    <div class="st-novas" id="stNovas" hidden></div>
     <button class="btn" id="stSom" hidden title="Falar o som de cada peça ao tocar nela">🔊 Som das peças</button>
     <button class="btn" id="stShuffle">Embaralhar</button>
     <button class="btn" id="stClose">Fechar ✕</button>
@@ -565,6 +599,7 @@ button.chip .spk{font-size:13px;opacity:.6}
           <button type="button" class="btn" id="escTudo" title="Ouvir o diálogo acompanhando o texto">▶ Ouvir lendo</button>
           <button type="button" class="btn" id="escShadow" title="Cada fala toca e depois fica um tempo em silêncio para você repetir em voz alta">🗣 Shadowing</button>
         </div>
+        <div class="sel-dica">Toque nos caracteres de qualquer fala, da pergunta ou das alternativas (ou selecione um trecho) para guardar uma palavra que você não conhece.</div>
         <div class="esc-tr" id="escTr"></div>
         <div class="st-itens" id="escItens"></div>
         <div class="st-dom" id="escDom" hidden></div>
@@ -576,6 +611,7 @@ button.chip .spk{font-size:13px;opacity:.6}
       <div class="qz-lac" id="qzLac" hidden></div>
       <div class="qz-ops" id="qzOps"></div>
       <div class="asm-msg" id="qzMsg"></div>
+      <div class="sel-dica" id="qzDica" hidden>Toque nos caracteres das alternativas (ou do verso) para guardar uma palavra que você não conhece.</div>
     </div>
     <div class="asm" id="asm" hidden>
       <div class="asm-qt" id="asmQt">Monte a frase em japonês</div>
@@ -591,7 +627,7 @@ button.chip .spk{font-size:13px;opacity:.6}
         <div class="hint">toque no cartão ou aperte espaço para virar</div>
       </div>
       <div class="back">
-        <div class="st-fraseRow"><div class="st-frase small" id="stBackFrase"></div><button type="button" class="tts" id="ttsFrase" title="Ouvir a frase" data-tts="">🔊</button></div>
+        <div class="st-fraseRow"><div class="st-frase small selfr" id="stBackFrase"></div><button type="button" class="tts" id="ttsFrase" title="Ouvir a frase" data-tts="">🔊</button></div>
         <div class="kj-hint">toque nos caracteres da frase (ou selecione um trecho) para guardar uma palavra que você não conhece ou marcar um kanji que você confunde</div>
         <div class="st-leit" id="stBackLeit"></div>
         <div class="st-rom" id="stRom"></div>
@@ -1216,6 +1252,9 @@ modoTxt();
 $('#revUseSaved').onclick = () => { if(revSaved){ revDlg.close(); startStudy(revSaved.cards, null, modoSel(), difSel()); } };
 $('#revGo').onclick = async () => {
   $('#revErr').hidden = true; revBusy(true);
+  $('#revFase').textContent = 'Gerando…';
+  novasRevisao({ ids: revIds, quantidade: +$('#revQtd').value || 10, gerador: gerSel(), tipo: tipoReq() || undefined }, modoSel(), difSel());
+  return;
   revAbort = new AbortController();
   try{
     const r = await fetch('api/frases', { method:'PUT', signal: revAbort.signal, headers:{'Content-Type':'application/json'},
@@ -1278,10 +1317,10 @@ function falar(texto, btn, soNav){
   speechSynthesis.speak(u);
 }
 /* ---------- vozes do Irodori-TTS (opcional, roda no PC servidor) ---------- */
-const IRO = { st: null, audio: new Audio(), blobs: new Map(), tok: 0, parar: null, avisou: false };
-const vozPref = () => LS.get('voz', 'nav');
-const iroPronto = () => !!(IRO.st && IRO.st.instalado);
-const usarIro = () => vozPref() !== 'nav' && iroPronto();
+var IRO = { st: null, audio: new Audio(), blobs: new Map(), tok: 0, parar: null, avisou: false };
+function vozPref(){ return LS.get('voz', 'nav'); }
+function iroPronto(){ return !!(IRO && IRO.st && IRO.st.instalado); }
+function usarIro(){ return vozPref() !== 'nav' && iroPronto(); }
 async function iroStatus(){
   try{ IRO.st = await (await fetch('api/tts/status', { cache: 'no-store' })).json(); }catch{ IRO.st = null; }
   return IRO.st;
@@ -1495,9 +1534,19 @@ function buscarKanji(q, excluir, palavraPrimeiro){
 
 /* seleção de kanji no verso */
 const kjSel = new Set();
+let selAlvo = null;        // a frase (elemento .selfr) onde o usuário está marcando caracteres
+function selecionavel(node, texto, extra = {}){
+  node.classList.add('selfr');
+  node.dataset.frase = texto;
+  node.dataset.leitura = extra.leitura || '';
+  node.dataset.traducao = extra.traducao || '';
+  marcarFrase(node, texto, extra.termos || []);
+  return node;
+}
+function trocarAlvo(box){ if(selAlvo !== box){ kjSel.clear(); pintarSel(); selAlvo = box; } }
 function trechosDe(soKanji){
   // pedaços contínuos selecionados (soKanji: só kanji, para "kanji parecido")
-  const idx = [...kjSel].sort((a, b) => a - b), fr = study.atual ? study.atual.frase : '';
+  const idx = [...kjSel].sort((a, b) => a - b), fr = selAlvo ? [...(selAlvo.dataset.frase || '')] : [];
   const us = []; let cur = '', ant = -2;
   for(const i of idx){
     const ch = fr[i]; if(soKanji && !KJ.test(ch)){ ant = -2; continue; }
@@ -1507,17 +1556,30 @@ function trechosDe(soKanji){
   return us;
 }
 const unidadesSel = () => trechosDe(true);
-function pintarSel(){ document.querySelectorAll('#stBackFrase .ch').forEach(s => s.classList.toggle('sel', kjSel.has(+s.dataset.i))); }
+function pintarSel(){ document.querySelectorAll('.selfr .ch.sel').forEach(s => s.classList.remove('sel'));
+  if(selAlvo) selAlvo.querySelectorAll('.ch').forEach(s => s.classList.toggle('sel', kjSel.has(+s.dataset.i))); }
 function limparSel(){ kjSel.clear(); pintarSel(); fecharCf(); }
-$('#stBackFrase').addEventListener('mouseup', () => {
-  const s = getSelection(); if(!s || s.isCollapsed) return;
-  const spans = [...document.querySelectorAll('#stBackFrase .ch')].filter(sp => s.containsNode(sp, true));
+document.addEventListener('mouseup', () => {
+  const s = getSelection(); if(!s || s.isCollapsed || !s.anchorNode) return;
+  const no = s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement;
+  const box = no && no.closest('.selfr'); if(!box) return;
+  if(box.id === 'stBackFrase' && !card.classList.contains('flipped')) return;
+  const spans = [...box.querySelectorAll('.ch')].filter(sp => s.containsNode(sp, true));
   s.removeAllRanges();
   if(!spans.length) return;
-  kjSel.clear(); spans.forEach(sp => kjSel.add(+sp.dataset.i)); pintarSel(); abrirCf();
+  selAlvo = box; kjSel.clear(); spans.forEach(sp => kjSel.add(+sp.dataset.i)); pintarSel(); abrirCf();
   cfIgnorarClique = true; setTimeout(() => cfIgnorarClique = false, 50);
 });
 let cfIgnorarClique = false;
+// clicar num caractere de qualquer frase da resposta marca-o (e não aciona o botão/cartão em volta)
+document.addEventListener('click', e => {
+  const sp = e.target.closest && e.target.closest('.selfr .ch'); if(!sp) return;
+  const box = sp.closest('.selfr');
+  if(box.id === 'stBackFrase' && !card.classList.contains('flipped')) return;
+  e.preventDefault(); e.stopPropagation();
+  trocarAlvo(box);
+  cliqueKanji(sp);
+}, true);
 function cliqueKanji(sp){
   if(cfIgnorarClique) return;
   const i = +sp.dataset.i;
@@ -1547,7 +1609,7 @@ async function abrirCf(){
   sugerir();
 }
 function posicionarCf(){
-  const r = $('#stBackFrase').getBoundingClientRect(), w = cfPop.offsetWidth;
+  const r = (selAlvo || $('#stBackFrase')).getBoundingClientRect(), w = cfPop.offsetWidth;
   cfPop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   const h = cfPop.offsetHeight;
   cfPop.style.top = (r.bottom + 10 + h < innerHeight ? r.bottom + 10 : Math.max(8, r.top - h - 10)) + 'px';
@@ -1594,7 +1656,7 @@ cfIn.addEventListener('keydown', e => {
 });
 $('#cfFechar').onclick = limparSel;
 document.addEventListener('pointerdown', e => {
-  if(!cfPop.hidden && !cfPop.contains(e.target) && !e.target.closest('#stBackFrase')) limparSel();
+  if(!cfPop.hidden && !cfPop.contains(e.target) && !e.target.closest('.selfr')) limparSel();
 });
 async function escolherCf(alvo){
   const us = unidadesSel().filter(u => u !== alvo);
@@ -1676,11 +1738,13 @@ $('#dkBtn').onclick = async () => {
   }catch(e){ toast('Não consegui iniciar o cadastro: ' + e.message); }
 };
 $('#dkSalvar').onclick = async () => {
-  const c = study.atual, tr = trechosDe(false); if(!c || !tr.length) return;
+  const c = study.atual, tr = trechosDe(false); if(!c || !tr.length || !selAlvo) return;
+  const ctx = selAlvo.id === 'stBackFrase' ? { frase: c.frase, leitura: c.leitura, traducao: c.traducao }
+    : { frase: selAlvo.dataset.frase, leitura: selAlvo.dataset.leitura || '', traducao: selAlvo.dataset.traducao || '' };
   try{
     for(const t of tr){
       const r = await fetch('api/desconhecidas', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texto: t, frase: c.frase, leitura: c.leitura, traducao: c.traducao }) });
+        body: JSON.stringify({ texto: t, ...ctx }) });
       const j = await r.json(); if(!r.ok) throw new Error(j.erro || r.status);
       dk = j;
     }
@@ -1818,7 +1882,8 @@ function showCard(){
   study.flipped = false; card.classList.remove('flipped');
   $('#stFront').textContent = c.frase;
   $('#stFrontLeit').textContent = c.leitura; $('#stFrontLeit').hidden = true;
-  marcarFrase($('#stBackFrase'), c.frase, c.itens.map(u => u.na_frase || u.topico));
+  limparSel(); selAlvo = null;
+  selecionavel($('#stBackFrase'), c.frase, { leitura: c.leitura, traducao: c.traducao, termos: c.itens.map(u => u.na_frase || u.topico) });
   $('#ttsFrase').dataset.tts = (c.leitura && soKana(c.leitura.replace(/[。、！？!?.,]/g, ''))) ? c.leitura : c.frase;
   $('#stBackLeit').textContent = c.leitura; $('#stRom').textContent = c.romaji; $('#stTrad').textContent = c.traducao;
   const box = $('#stItens'); box.textContent = '';
@@ -1846,6 +1911,7 @@ function showCard(){
   renderConf();
   $('#stPrev').disabled = study.pos === 0;
   if(montar){ card.hidden = true; asmStart(c); }
+  $('#qzDica').hidden = true;
   if(quiz){ card.hidden = true; quizStart(c); }
   if(escuta){ card.hidden = true; escStart(c); }
 }
@@ -1869,8 +1935,6 @@ function showEnd(){
   e.append(bts);
 }
 card.onclick = e => {
-  const kj = e.target.closest('#stBackFrase .ch');
-  if(kj && study.flipped !== undefined && (card.classList.contains('flipped'))){ cliqueKanji(kj); return; }
   if(e.target.closest('#stBackFrase, .st-conf') && !e.target.closest('[data-tts]')) return;   // no verso, a frase e o bloco de parecidos não viram o cartão
   const t = e.target.closest('[data-tts]');
   if(t){ falar(t.dataset.tts, t.closest('button') || t); return; }
@@ -1953,6 +2017,7 @@ function quizRender(c){
       const sel = c.tipo === 'incorreta' ? (certa ? '✗ esta é a frase errada' : '✓ frase correta') : (certa ? '✓ correta' : '✗ errada');
       const ex = el('div', 'qz-ex'); ex.append(el('b', '', sel + (minha ? ' (sua resposta)' : '') + ' — '), c.explicacoes[orig] || '');
       b.append(ex);
+      selecionavel(b.querySelector('.qz-t'), c.opcoes[orig], { traducao: c.explicacoes[orig] || '' });
       b.title = 'Ouvir';
       b.onclick = () => falarAgora(c.opcoes[orig]);
     } else {
@@ -1969,6 +2034,7 @@ function quizResponder(pos){
   registrarResp(c, acertou);
   if(c.tipo === 'lacuna') pintarLacuna(c, c.opcoes[c.resposta]);
   quizRender(c);
+  $('#qzDica').hidden = false;
   const m = $('#qzMsg'); m.className = 'asm-msg ' + (acertou ? 'ok' : 'err');
   m.textContent = acertou ? '✓ Acertou!' : '✗ Não foi dessa vez. Veja a explicação de cada opção.';
   card.hidden = false; card.classList.add('flipped');            // verso: a frase correta com leitura, tradução e tópicos
@@ -2065,7 +2131,10 @@ function escPintarPerg(){
   const p = $('#escPerg');
   const mostrar = esc.fase === 'verif' || (esc.fase === 'responder' && $('#escPergChk').checked);
   p.hidden = !mostrar; p.textContent = '';
-  if(mostrar){ p.append(c.pergunta); if(esc.fase === 'verif' && c.pergunta_pt) p.append(el('small', '', c.pergunta_pt)); }
+  if(mostrar){
+    if(esc.fase === 'verif'){ p.append(selecionavel(el('span'), c.pergunta, { traducao: c.pergunta_pt })); if(c.pergunta_pt) p.append(el('small', '', c.pergunta_pt)); }
+    else p.append(c.pergunta);
+  }
 }
 
 /* prepara os áudios (Irodori) de todas as falas, mostrando o progresso */
@@ -2151,6 +2220,7 @@ function escRenderOps(){
       const arm = c.armadilhas.filter(a => a.opcao === orig);
       if(arm.length) ex.append(' — ⚠ ' + arm.map(a => a.explicacao).filter(Boolean).join(' '));
       b.append(ex);
+      selecionavel(b.querySelector('.qz-t'), c.opcoes[orig], { traducao: c.opcoes_pt[orig] || '' });
       b.title = 'Ouvir';
       b.onclick = () => falarAgora(c.opcoes[orig]);
     } else b.onclick = () => escResponder(pos);
@@ -2189,11 +2259,16 @@ function rubyEm(target, texto, leitura, termos){
   try{ us = leitura ? FG.unidades(texto, leitura, KD.porK) : null; }catch{ us = null; }
   if(!us || !us.length) us = chars.map((_, i) => ({ ini: i, fim: i + 1, leitura: '' }));
   let mark = null;
+  const pontos = /[。、．，！？!?,.「」『』…\s　]/;
+  const spans = (ini, fim) => { const f = document.createDocumentFragment();
+    for(let k = ini; k < fim; k++){ const ch = chars[k];
+      if(pontos.test(ch)) f.append(ch); else { const sp = el('span', KJ.test(ch) ? 'ch kj' : 'ch', ch); sp.dataset.i = k; f.append(sp); } }
+    return f; };
   for(const u of us){
     const txt = chars.slice(u.ini, u.fim).join('');
     let nodo;
-    if(KJ.test(txt) && u.leitura){ nodo = el('ruby'); nodo.append(txt, el('rt', '', u.leitura)); }
-    else nodo = document.createTextNode(txt);
+    if(KJ.test(txt) && u.leitura){ nodo = el('ruby'); nodo.append(spans(u.ini, u.fim), el('rt', '', u.leitura)); }
+    else nodo = spans(u.ini, u.fim);
     if(on[u.ini]){ if(!mark){ mark = el('mark'); target.append(mark); } mark.append(nodo); }
     else { mark = null; target.append(nodo); }
   }
@@ -2213,7 +2288,8 @@ async function escTranscricao(c){
     play.onclick = () => escTocar({ fala: i });
     const q = el('span', 'esc-q ' + f.quem, f.quem === 'M' ? '男' : '女');
     const tx = el('div', 'esc-tx');
-    const jp = el('div', 'jp'); rubyEm(jp, f.texto, f.leitura, termos);
+    const jp = el('div', 'jp selfr'); jp.dataset.frase = f.texto; jp.dataset.leitura = f.leitura; jp.dataset.traducao = f.traducao;
+    rubyEm(jp, f.texto, f.leitura, termos);
     tx.append(jp, el('div', 'pt', f.traducao));
     if(c.chave.includes(i)) tx.append(el('span', 'esc-tag k', '🔑 aqui está a resposta'));
     arm.forEach(a => {
@@ -2322,6 +2398,142 @@ function escStart(c){
   if(esc.iro) pregerar(prox.flatMap(segmentosDe).map(s => ({ texto: s.texto, voz: s.voz })));
   escTocar();
 }
+
+/* ---------- questões novas de escuta: treinar antigas enquanto o agente e o Irodori trabalham ---------- */
+let NOV = { estado: '', cards: null, total: 0, faltam: 0, erro: '', t0: 0, timer: null, modo: '', dif: '' };
+const NOME_NOVAS = { flash: ['as frases', 'frases novas'], montar: ['as frases', 'frases novas'], quiz: ['as questões', 'questões novas'], escuta: ['os diálogos', 'questões novas de escuta'] };
+function pintarNov(){
+  const b = $('#stNovas');
+  clearInterval(NOV.timer); NOV.timer = null;
+  if(!NOV.estado){ b.hidden = true; return; }
+  b.hidden = false; b.textContent = ''; b.className = 'st-novas ' + NOV.estado;
+  if(NOV.estado === 'gerando'){
+    const at = () => { const s = Math.round((Date.now() - NOV.t0) / 1000);
+      b.textContent = `✨ Preparando as ${(NOME_NOVAS[NOV.modo] || NOME_NOVAS.flash)[1]}: o agente está criando ${(NOME_NOVAS[NOV.modo] || NOME_NOVAS.flash)[0]}… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    at(); NOV.timer = setInterval(at, 1000);
+  } else if(NOV.estado === 'vozes'){
+    const feitos = NOV.total - NOV.faltam;
+    b.append(`🎙 Novas questões: o Irodori está gravando as vozes ${feitos}/${NOV.total}`);
+    const bar = el('i', 'st-novas-bar'); bar.style.width = (NOV.total ? 100 * feitos / NOV.total : 0) + '%'; b.append(bar);
+  } else if(NOV.estado === 'pronto'){
+    const bt = el('button', 'btn primary', `▶ Começar as ${NOV.cards.length} ${(NOME_NOVAS[NOV.modo] || NOME_NOVAS.flash)[1]}`); bt.type = 'button';
+    bt.onclick = comecarNovas; b.append('✅ Prontas! ', bt);
+  } else if(NOV.estado === 'erro'){
+    b.append('⚠ Não consegui criar as novas: ' + NOV.erro.slice(0, 160) + ' ');
+    const x = el('button', 'btn', 'OK'); x.type = 'button'; x.onclick = () => { NOV.estado = ''; pintarNov(); }; b.append(x);
+  }
+}
+function comecarNovas(){
+  const { cards, modo, dif } = NOV; NOV = { estado: '', cards: null }; pintarNov();
+  if(revDlg.open){ revBusy(false); revDlg.close(); }
+  startStudy(cards, null, modo, dif);
+}
+async function novasRevisao(corpo, modo, dif){
+  // gera as novas no servidor e, enquanto isso, o aluno treina com frases/questões antigas do mesmo modo
+  if(NOV.estado && NOV.estado !== 'erro' && NOV.estado !== 'pronto'){
+    revBusy(false); revDlg.close();
+    toast('Ainda estou preparando a revisão anterior; espere ela ficar pronta (faixa no topo da revisão).');
+    if($('#study').hidden && NOV.antigas) startStudy(NOV.antigas, null, NOV.modo, NOV.dif);
+    return;
+  }
+  NOV = { estado: 'gerando', cards: null, total: 0, faltam: 0, erro: '', t0: Date.now(), timer: null, modo, dif };
+  const tipo = modo === 'quiz' || modo === 'escuta' ? modo : '';
+  let antigas = [];
+  try{ antigas = (await (await fetch(`api/frases/aleatorias?tipo=${tipo}&n=30`, { cache: 'no-store' })).json()).cards || []; }catch{}
+  NOV.antigas = antigas;
+  const aquecer = antigas.length > 0;
+  const fase = t => { $('#revFase').textContent = t; };
+  if(aquecer){
+    revBusy(false); revDlg.close();
+    startStudy(antigas, null, modo, dif);
+    toast(`Enquanto as ${(NOME_NOVAS[modo] || NOME_NOVAS.flash)[1]} ficam prontas, treine com ${modo === 'escuta' ? 'questões de escuta' : modo === 'quiz' ? 'questões' : 'frases'} que você já fez (sorteadas).`);
+  } else fase(modo === 'escuta' ? 'Gerando os diálogos…' : 'Gerando…');
+  pintarNov();
+  try{
+    const r = await fetch('api/frases', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const j = await r.json().catch(() => ({ erro: 'resposta inválida do servidor' }));
+    if(!r.ok) throw new Error(j.erro || ('erro ' + r.status));
+    NOV.cards = j.cards;
+    await iroStatus();
+    if(modo === 'escuta' && iroPronto()){
+      const falas = j.cards.flatMap(segmentosDe).map(s => ({ texto: s.texto, voz: s.voz }));
+      NOV.estado = 'vozes'; NOV.total = falas.length; NOV.faltam = falas.length; pintarNov();
+      fase('Gravando as vozes no Irodori…');
+      pregerar(falas);
+      let ultimo = falas.length, parado = Date.now();
+      while(true){
+        await new Promise(ok => setTimeout(ok, 3000));
+        let st;
+        try{ st = await (await fetch('api/tts/faltam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ falas }) })).json(); }
+        catch{ continue; }
+        NOV.faltam = st.faltam; pintarNov();
+        fase(`Gravando as vozes no Irodori… ${NOV.total - NOV.faltam}/${NOV.total}`);
+        if(!st.faltam) break;
+        if(st.faltam < ultimo){ ultimo = st.faltam; parado = Date.now(); }
+        else if(Date.now() - parado > 180000){           // 3 min sem progresso: libera com as vozes do navegador
+          esc.falhouIro = true;
+          toast('O Irodori parou de responder' + (st.erro ? ` (${st.erro.slice(0, 80)})` : '') + '. As questões novas vão usar as vozes do navegador.');
+          break;
+        }
+        if(st.faltam && Date.now() - parado > 60000) pregerar(falas);   // repõe na fila se algo se perdeu
+      }
+    }
+    NOV.estado = 'pronto'; pintarNov();
+    if(revDlg.open){ comecarNovas(); return; }
+    if($('#study').hidden) toast(`As ${NOV.cards.length} ${(NOME_NOVAS[modo] || NOME_NOVAS.flash)[1]} estão prontas.`, 'Começar', comecarNovas);
+  }catch(e){
+    NOV.estado = 'erro'; NOV.erro = e.message; pintarNov();
+    if(revDlg.open){ revBusy(false); $('#revErr').textContent = 'Não foi possível gerar.\n' + e.message.split(' | ').join('\n'); $('#revErr').hidden = false; NOV.estado = ''; pintarNov(); }
+    else if($('#study').hidden) toast('Não consegui criar a revisão nova: ' + e.message.slice(0, 120));
+  }
+}
+
+/* ---------- treino aleatório com frases e questões já geradas ---------- */
+const aleDlg = $('#aleDlg');
+let aleCont = null;
+const aleModo = () => (document.querySelector('input[name=aleModo]:checked') || {}).value || 'flash';
+function pintarAle(){
+  const m = aleModo(), c = aleCont || {};
+  const disp = { flash: c.frases, montar: c.frases, quiz: c.quiz, escuta: c.escuta };
+  document.querySelectorAll('input[name=aleModo]').forEach(r => {
+    const n = disp[r.value] || 0;
+    r.disabled = !n;
+    r.parentElement.querySelector('small').textContent = aleCont ? ` (${n})` : '';
+  });
+  $('#aleDifBox').hidden = m !== 'montar';
+  const n = disp[m] || 0;
+  $('#aleQtd').max = Math.min(80, Math.max(1, n));
+  if(+$('#aleQtd').value > n && n) $('#aleQtd').value = Math.min(n, m === 'escuta' ? 5 : 15);
+  $('#aleInfo').textContent = !aleCont ? 'Carregando…'
+    : !(c.frases || c.quiz || c.escuta) ? 'Ainda não há frases nem questões geradas. Faça uma revisão primeiro.'
+    : `Sorteia entre tudo o que já foi gerado nas suas revisões (de qualquer seleção de tópicos), sem gastar o agente.`;
+  $('#aleGo').disabled = !n;
+}
+document.querySelectorAll('input[name=aleModo]').forEach(r => r.onchange = () => {
+  $('#aleQtd').value = aleModo() === 'escuta' ? 5 : 15; LS.set('aleModo', aleModo()); pintarAle();
+});
+$('#aleBtn').onclick = async () => {
+  const m = LS.get('aleModo', 'flash'); const r = document.querySelector(`input[name=aleModo][value="${m}"]`); if(r) r.checked = true;
+  $('#aleQtd').value = m === 'escuta' ? 5 : 15;
+  aleCont = null; pintarAle(); aleDlg.showModal();
+  try{ aleCont = await (await fetch('api/frases/contagem', { cache: 'no-store' })).json(); }catch{ aleCont = { frases: 0, quiz: 0, escuta: 0 }; }
+  const atual = document.querySelector('input[name=aleModo]:checked');
+  if(atual && !({ flash: aleCont.frases, montar: aleCont.frases, quiz: aleCont.quiz, escuta: aleCont.escuta })[atual.value]){
+    const primeiro = [...document.querySelectorAll('input[name=aleModo]')].find(x => ({ flash: aleCont.frases, montar: aleCont.frases, quiz: aleCont.quiz, escuta: aleCont.escuta })[x.value]);
+    if(primeiro) primeiro.checked = true;
+  }
+  pintarAle();
+};
+$('#aleCancel').onclick = () => aleDlg.close();
+$('#aleGo').onclick = async () => {
+  const m = aleModo(), tipo = m === 'quiz' || m === 'escuta' ? m : '';
+  try{
+    const j = await (await fetch(`api/frases/aleatorias?tipo=${tipo}&n=${+$('#aleQtd').value || 10}`, { cache: 'no-store' })).json();
+    if(!j.cards || !j.cards.length) throw new Error('nada encontrado');
+    aleDlg.close();
+    startStudy(j.cards, null, m, (document.querySelector('input[name=aleDif]:checked') || {}).value || 'normal');
+  }catch(e){ toast('Não consegui sortear: ' + e.message); }
+};
 
 /* ---------- revisão: montar frases ---------- */
 // Alinha a frase com a leitura em hiragana e devolve, para cada caractere,
